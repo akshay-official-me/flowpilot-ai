@@ -63,6 +63,14 @@ describe("webhook", () => {
     expect(validateWebhookUrl("https://hooks.slack.com/services/T/B/x").hostname).toBe("hooks.slack.com");
     expect(validateWebhookUrl("http://localhost:5678/hook").port).toBe("5678");
   });
+  it("rejects embedded credentials and escapes slack text", () => {
+    expect(() => validateWebhookUrl("https://u:p@example.com/x")).toThrow(/username/);
+    const it = items(); it[0].analysis = { ...it[0].analysis, summary: "<!channel> hi & bye" };
+    expect((webhookPayload(it, "slack") as { text: string }).text).toContain("&lt;!channel&gt; hi &amp; bye");
+  });
+  it("heuristic urgency ignores download/countdown", () => {
+    expect(heuristicAnalyze({ id: "z", source: "lead", text: "Please send the download link" }).signals.urgency).toBe("medium");
+  });
   it("builds slack and generic payloads", () => {
     expect((webhookPayload(items(), "slack") as { text: string }).text).toContain("Maria Keller");
     expect((webhookPayload(items(), "generic") as { count: number }).count).toBe(6);

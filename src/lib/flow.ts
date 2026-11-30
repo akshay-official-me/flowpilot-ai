@@ -115,13 +115,16 @@ export type WebhookFormat = "slack" | "generic";
 export function validateWebhookUrl(u: string): URL {
   let url: URL;
   try { url = new URL(u.trim()); } catch { throw new Error("Enter a valid URL"); }
+  if (url.username || url.password) throw new Error("Webhook URL must not contain a username or password");
   const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
   if (url.protocol !== "https:" && !(local && url.protocol === "http:")) throw new Error("Webhook URL must start with https://");
   return url;
 }
+/** Escape Slack control characters so message text cannot trigger <!channel> or links. */
+export const slackEscape = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 export function webhookPayload(items: Item[], format: WebhookFormat): unknown {
   if (format === "slack") {
-    const lines = items.map((i) => `• *${priorityLabel(i.score)} (${i.score})* ${i.analysis.category.replace("_", " ")} — ${i.analysis.fields.name ?? "Unknown"}${i.analysis.fields.company ? ` @ ${i.analysis.fields.company}` : ""}: ${i.analysis.summary}`);
+    const lines = items.map((i) => `• *${priorityLabel(i.score)} (${i.score})* ${i.analysis.category.replace("_", " ")} — ${slackEscape(i.analysis.fields.name ?? "Unknown")}${i.analysis.fields.company ? ` @ ${slackEscape(i.analysis.fields.company)}` : ""}: ${slackEscape(i.analysis.summary)}`);
     return { text: `FlowPilot: ${items.length} item(s)\n${lines.join("\n")}` };
   }
   return { source: "flowpilot-ai", count: items.length, items: items.map((i) => ({ id: i.lead.id, stage: i.stage, score: i.score, priority: priorityLabel(i.score), ...i.analysis })) };

@@ -8,7 +8,7 @@ const MONEY = /\$\s?([\d,]+(?:\.\d+)?)\s?(k)?/i;
 export function heuristicAnalyze(lead: Lead): Analysis {
   const t = lead.text, l = t.toLowerCase();
   const spam = /(crypto|winner|click here|seo ranking|guaranteed .*traffic|lottery)/.test(l);
-  const support = lead.source === "support" || /(refund|not working|broken|error|cancel|invoice|can't log|cannot log)/.test(l);
+  const support = lead.source === "support" || /(refund|not working|broken|\berror\b|cancel|invoice|can't log|cannot log)/.test(l);
   const partner = /(partnership|collaborat|reseller|affiliate)/.test(l);
   const category = spam ? "spam" : partner ? "partnership" : support ? "support_request" : /(quote|pricing|budget|proposal|demo|hire|need a)/.test(l) ? "sales_lead" : "other";
   const m = t.match(MONEY);
@@ -16,7 +16,7 @@ export function heuristicAnalyze(lead: Lead): Analysis {
   const email = t.match(EMAIL)?.[0] ?? null;
   const sig = t.match(/(?:regards|thanks|cheers|best),?\s*\n+\s*([A-Z][a-z]+(?: [A-Z][a-z]+)?)/);
   const name = sig?.[1] ?? null;
-  const urgent = /(urgent|asap|immediately|today|deadline|down)/.test(l);
+  const urgent = /(urgent|asap|immediately|\btoday\b|deadline|\bdown\b)/.test(l);
   const negative = /(angry|unacceptable|frustrat|terrible|disappointed|still not|third time)/.test(l);
   return {
     category,

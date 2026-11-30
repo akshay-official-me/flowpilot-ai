@@ -2,7 +2,7 @@
 
 AI workflow automation for small businesses: turn a messy inbox of leads and support emails into a prioritised pipeline.
 
-**Live demo:** _link added after deployment (Cloudflare Pages)_
+**Live demo:** https://flowpilot-ai-69w.pages.dev
 
 ![FlowPilot AI screenshot](docs/screenshot.png)
 
