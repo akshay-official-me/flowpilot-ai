@@ -8,8 +8,8 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Portfolio demo",
-  description: "AI portfolio demo by Akshay Kumar",
+  title: "FlowPilot AI — inbox to pipeline",
+  description: "Classify, extract, score and reply to leads and support emails with AI. Portfolio demo by Akshay Kumar.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

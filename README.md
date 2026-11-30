@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FlowPilot AI
 
-## Getting Started
+AI workflow automation for small businesses: turn a messy inbox of leads and support emails into a prioritised pipeline.
 
-First, run the development server:
+**Live demo:** _link added after deployment (Cloudflare Pages)_
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+![FlowPilot AI screenshot](docs/screenshot.png)
+
+## The problem
+Small teams read every enquiry by hand, decide what matters, copy details into a spreadsheet or CRM and write similar replies again and again. FlowPilot automates the triage step and keeps a human in the loop.
+
+## Features
+- Paste leads or support emails (or load 6 fictional samples).
+- AI **classifies** (sales lead, support, partnership, spam, other), **extracts fields** to a fixed JSON schema (name, company, email, budget, deadline, interest, urgency, sentiment) and **drafts a reply**.
+- **Priority score (0–100)** computed locally and deterministically from the extracted signals, so it is explainable and unit-tested.
+- **Pipeline board** (New → Qualified → Replied → Closed), sorted by priority; editable draft replies.
+- **Export CSV** (formula-injection safe) or **send to a webhook** (Slack message or generic JSON for Zapier / n8n) with your own URL.
+- **Demo mode** (no key; recorded results on the samples) and **Use my own key** (OpenAI, Anthropic or Gemini). Light/dark, responsive, keyboard accessible.
+
+## Architecture
+```mermaid
+flowchart LR
+  A[Pasted / sample messages] --> B{AI mode}
+  B -- Demo --> C[Recorded results + keyword heuristic]
+  B -- Own key --> D[completeChat + extractJSON]
+  D --> E[parseAnalysis: schema validation, 1 retry]
+  C --> F[scorePriority]
+  E --> F
+  F --> G[Pipeline board]
+  G --> H[CSV download]
+  G --> I[Webhook: Slack / Zapier / n8n]
+  D -. direct from browser .-> P[(OpenAI / Anthropic / Gemini)]
 ```
+Everything runs in the browser; there is no backend or database.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tech stack
+Next.js 16 (App Router, static export) · React 19 · TypeScript · Tailwind CSS 4 · Vitest · Playwright · ESLint/Prettier · GitHub Actions.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Run locally
+```bash
+npm install
+npm run dev          # http://localhost:3000
+npm run lint && npm test && npm run build && npm run e2e
+```
+Deploy the `out/` folder to any static host (e.g. `wrangler pages deploy out --project-name flowpilot-ai`).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Honest notes
+- Demo mode is pre-recorded for the six sample messages. Pasted text in demo mode uses a simple keyword heuristic, not AI, and is labelled as such.
+- Your API key lives only in tab memory and goes only to the provider you choose. Message text is sent to that provider in own-key mode.
+- Browsers hide responses from cross-origin webhooks, so "sent" means the request was dispatched; confirm delivery on the Slack/Zapier/n8n side. Requests use `text/plain` to avoid CORS preflight, which Slack and most automation hooks accept.
+- State is not persisted: reloading clears the board. Sample people and companies are fictional.
+- AI classification can be wrong; drafts are suggestions to review before sending.
 
-## Learn More
+## Built by
+Built by **Akshay Kumar — available for freelance** AI & full-stack work. Profile links: _to be added_.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT licensed.

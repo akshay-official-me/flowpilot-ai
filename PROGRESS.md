@@ -1,5 +1,5 @@
-# Template PROGRESS
-Done: Next 16 static export + Tailwind 4, light/dark, SiteShell, AIModePanel (demo/BYOK, key in memory only), llm.ts (OpenAI/Anthropic/Gemini stream+complete+extractJSON), vitest, Playwright smoke, CI (+optional Cloudflare Pages deploy).
-Use: `cp -r _template ../<repo>` (exclude node_modules/.git), rename in package.json, replace src/app/page.tsx, then `npm i --include=dev` (NODE_ENV=production is set in this env and skips devDeps; use `export NODE_ENV=development`).
-Gates: npm run lint && npm test && npm run build && npm run e2e.
-Decisions: key never stored; Anthropic via direct-browser-access header; deploy: wrangler pages deploy out --project-name <repo>.
+# flowpilot-ai PROGRESS
+Done: scaffold from template; src/lib/flow.ts (parseAnalysis, scorePriority, CSV, webhook, analyzeWithAI w/ 1 retry), demo.ts + samples.ts (recorded + heuristic), components/flowpilot.tsx (board, detail, export), 16 unit tests, 2 Playwright tests, README, LICENSE, screenshot.
+Gates: lint, test, build, e2e all green (30 Nov 2026).
+Next: QA review -> QA.md fixes; push to GitHub (needs token); Tech Lead deploys to Cloudflare Pages, then add live URL to README.
+Decisions: score computed locally from AI signals (testable); stage moves via select (accessible) not drag; webhook = no-cors text/plain POST; no persistence; template files untouched.
