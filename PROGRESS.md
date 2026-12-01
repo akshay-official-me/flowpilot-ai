@@ -1,7 +1,8 @@
 # flowpilot-ai PROGRESS
-Done: scaffold from template; src/lib/flow.ts (parseAnalysis, scorePriority, CSV, webhook, analyzeWithAI w/ 1 retry), demo.ts + samples.ts (recorded + heuristic), components/flowpilot.tsx (board, detail, export), 16 unit tests, 2 Playwright tests, README, LICENSE, screenshot.
-Gates: lint, test, build, e2e all green (30 Nov 2026).
-Next: QA review -> QA.md fixes; push to GitHub (needs token); Tech Lead deploys to Cloudflare Pages, then add live URL to README.
-Decisions: score computed locally from AI signals (testable); stage moves via select (accessible) not drag; webhook = no-cors text/plain POST; no persistence; template files untouched.
-Update 30 Nov: QA fixes 1-3 applied (webhook creds, slack escaping, word-boundary heuristics), 18 tests green. Deployed to Cloudflare Pages: https://flowpilot-ai-69w.pages.dev (project flowpilot-ai; deploy: npm run build && wrangler pages deploy out --project-name flowpilot-ai). Note: install with npm ci --include=dev; wrangler auto-setup edits package.json, don't run it without a project existing.
-Polish (1 Dec): SEO/OG/Twitter/canonical/icon/robots/sitemap, og.png; axe 0 violations light+dark; webhook verified vs real echo server (e2e, docs/webhook-payload-example.json); Playwright Chromium+Firefox (WebKit not possible: missing gtk4/gstreamer libs, no sudo); e2e port 4373. Live Lighthouse mobile 94-96/100/100/100. Tools in ../_tools (og.mjs, axe.mjs).
+Done (1 Dec 2026): v1 core (classify/extract/score/draft, CSV, webhook), QA fixes, SEO/OG, deployed https://flowpilot-ai-69w.pages.dev.
+Feature pass (1 Dec): persistence (localStorage flowpilot:v1, flush on pagehide), CSV/.eml/.mbox import, search/filters/bulk, SLA due+overdue, custom stages + rules editor, reply tones, analytics SVG + tables, webhook templates (Slack/Discord/Teams/generic) + delivery log/retry, Notion/Airtable/CSV/JSON export, activity log, shortcuts + help, dataset gallery.
+Layout: src/lib (pipeline, inbox, reply, analytics, exporters, store, datasets, use-board) + src/components/*-view.tsx; flowpilot.tsx orchestrates.
+Gates: lint, 54 unit, build, e2e (chromium+firefox, port 4373) green; axe 0 + 44px targets in Chromium light/dark 360/1280.
+Decisions: localStorage not IndexedDB; URL/key never persisted; last stage = done (never overdue); synthetic sample timestamps; Discord JSON+status check, others no-cors opaque; shortcuts single-key, can be disabled.
+Known: axe crashes Firefox page on this host (skipped there); Discord/Teams not tested live; rule edit = delete+re-add; BYOK untested live; WebKit impossible here.
+Deploy: npm run build && wrangler pages deploy out --project-name flowpilot-ai (npm ci --include=dev).

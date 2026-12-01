@@ -12,12 +12,19 @@
 Small teams read every enquiry by hand, decide what matters, copy details into a spreadsheet or CRM and write similar replies again and again. FlowPilot automates the triage step and keeps a human in the loop.
 
 ## Features
-- Paste leads or support emails (or load 6 fictional samples).
-- AI **classifies** (sales lead, support, partnership, spam, other), **extracts fields** to a fixed JSON schema (name, company, email, budget, deadline, interest, urgency, sentiment) and **drafts a reply**.
-- **Priority score (0–100)** computed locally and deterministically from the extracted signals, so it is explainable and unit-tested.
-- **Pipeline board** (New → Qualified → Replied → Closed), sorted by priority; editable draft replies.
-- **Export CSV** (formula-injection safe) or **send to a webhook** (Slack message or generic JSON for Zapier / n8n) with your own URL.
-- **Demo mode** (no key; recorded results on the samples) and **Use my own key** (OpenAI, Anthropic or Gemini). Light/dark, responsive, keyboard accessible.
+- **Intake:** paste text, import CSV / .eml / .mbox files (processed in your browser, up to 200 messages), or load a sample dataset: support tickets, sales leads or recruiting (fictional; each brings its own stages and rules on an empty board).
+- AI **classifies**, **extracts fields** to a fixed JSON schema and **drafts replies**; the **priority score (0–100)** is computed locally and deterministically (unit-tested).
+- **Board** with search, filters (stage, priority, tag, overdue), sorting, and bulk actions (move, tag, delete, export selected).
+- **SLA timers:** due dates per priority (editable), overdue badges; the last stage counts as done.
+- **Custom stages** and an **automation rules editor** (if text/category/urgency/sentiment/score/budget matches → move to stage, add tag or assign).
+- **Reply drafts** in formal, friendly or brief tone with a copy button (template-based in demo mode, labelled; AI with your own key).
+- **Analytics:** volume over time, priority mix, time in stage, overdue count, as SVG charts with data tables.
+- **Per-item activity log**, tags and assignee.
+- **Integrations:** export CSV, JSON, Notion (CSV) or Airtable (JSON); webhook templates for Slack, Discord, Teams and generic JSON with a delivery/retry log and manual retry.
+- **Persistence** in this browser (localStorage), keyboard shortcuts (press ?), light/dark, responsive.
+- **Demo mode** (no key) and **Use my own key** (OpenAI, Anthropic or Gemini).
+
+![Analytics view](docs/analytics.png)
 
 ## How it works
 Paste messages (or load the six fictional samples) → the AI step returns JSON that is validated against a fixed schema (one retry on bad output) → a local, deterministic function turns the extracted signals into a 0–100 priority → cards land on the board, sorted by priority → export CSV or POST to your webhook.
@@ -36,7 +43,7 @@ flowchart LR
   G --> I[Webhook: Slack / Zapier / n8n]
   D -. direct from browser .-> P[(OpenAI / Anthropic / Gemini)]
 ```
-Everything runs in the browser; there is no backend or database.
+Everything runs in the browser; there is no backend or database (state is kept in localStorage).
 
 ## Tech stack
 Next.js 16 (App Router, static export) · React 19 · TypeScript · Tailwind CSS 4 · Vitest · Playwright (Chromium + Firefox) · ESLint/Prettier · Cloudflare Pages.
@@ -57,7 +64,10 @@ Deploy the `out/` folder to any static host (e.g. `wrangler pages deploy out --p
 - Demo mode is pre-recorded for the six sample messages. Pasted text in demo mode uses a simple keyword heuristic, not AI, and is labelled as such.
 - Your API key lives only in tab memory and goes only to the provider you choose. Message text is sent to that provider in own-key mode.
 - Browsers hide responses from cross-origin webhooks, so "sent" means the request was dispatched; confirm delivery on the Slack/Zapier/n8n side. Requests use `text/plain` to avoid CORS preflight, which Slack and most automation hooks accept.
-- State is not persisted: reloading clears the board. Sample people and companies are fictional.
+- The board is saved only in this browser (localStorage, ~5 MB limit); clearing site data erases it. The webhook URL and API key are never saved. Sample people and companies are fictional, and sample timestamps are synthetic.
+- Discord and Teams payloads are tested against a local server only, not live endpoints. Discord replies are checked for status; Slack, Teams and generic are fire-and-forget (opaque response). The delivery log stores the host only.
+- Rules are edited by deleting and re-adding; stage and rule limits are small by design. IndexedDB was not used.
+- axe-core and 44px target checks run in Chromium (axe crashes the Firefox page on the build host); functional e2e runs in Chromium and Firefox.
 - Tested in Chromium and Firefox; Safari/WebKit was not tested (browser could not run on the build host).
 - AI classification can be wrong; drafts are suggestions to review before sending.
 
