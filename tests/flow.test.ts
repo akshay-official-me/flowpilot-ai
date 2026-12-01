@@ -4,7 +4,7 @@ import { SAMPLE_LEADS, SAMPLE_ANALYSES } from "../src/lib/samples";
 import { demoAnalyze, heuristicAnalyze } from "../src/lib/demo";
 
 const good = { category: "sales_lead", summary: "s", fields: { name: "A", budget_usd: "$5,000" }, signals: { urgency: "high", buying_intent: true }, reply: "Hi" };
-const items = (): Item[] => SAMPLE_LEADS.map((lead) => ({ lead, analysis: SAMPLE_ANALYSES[lead.id], score: scorePriority(SAMPLE_ANALYSES[lead.id]), stage: "new", mode: "recorded" }));
+const items = (): Item[] => SAMPLE_LEADS.map((lead) => ({ lead, analysis: SAMPLE_ANALYSES[lead.id], score: scorePriority(SAMPLE_ANALYSES[lead.id]), stage: "new", mode: "recorded", createdAt: 0, enteredAt: 0, stageTimes: {}, dueAt: null, tags: [], assignee: null, activity: [] }));
 
 describe("parseAnalysis", () => {
   it("validates and coerces", () => {

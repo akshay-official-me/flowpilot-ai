@@ -5,9 +5,9 @@ export const CATEGORIES = ["sales_lead", "support_request", "partnership", "spam
 export type Category = (typeof CATEGORIES)[number];
 export const URGENCIES = ["low", "medium", "high"] as const;
 export const SENTIMENTS = ["negative", "neutral", "positive"] as const;
-export const STAGES = ["new", "qualified", "replied", "closed"] as const;
-export type Stage = (typeof STAGES)[number];
-export const STAGE_LABEL: Record<Stage, string> = { new: "New", qualified: "Qualified", replied: "Replied", closed: "Closed" };
+export type StageDef = { id: string; label: string };
+export const DEFAULT_STAGES: StageDef[] = [{ id: "new", label: "New" }, { id: "qualified", label: "Qualified" }, { id: "replied", label: "Replied" }, { id: "closed", label: "Closed" }];
+export type ActivityEntry = { at: number; text: string };
 
 export type Analysis = {
   category: Category;
@@ -16,8 +16,13 @@ export type Analysis = {
   signals: { urgency: (typeof URGENCIES)[number]; sentiment: (typeof SENTIMENTS)[number]; buying_intent: boolean };
   reply: string;
 };
-export type Lead = { id: string; source: "lead" | "support"; text: string };
-export type Item = { lead: Lead; analysis: Analysis; score: number; stage: Stage; mode: "recorded" | "heuristic" | "ai" };
+export type Lead = { id: string; source: "lead" | "support"; text: string; receivedAt?: number };
+/** A board card. Timestamps are epoch ms. `stageTimes` holds time already spent in earlier stages; the current stay is `now - enteredAt`. */
+export type Item = {
+  lead: Lead; analysis: Analysis; score: number; stage: string; mode: "recorded" | "heuristic" | "ai";
+  createdAt: number; enteredAt: number; stageTimes: Record<string, number>;
+  dueAt: number | null; tags: string[]; assignee: string | null; activity: ActivityEntry[];
+};
 
 /** The JSON schema the model is asked to follow (also shown in the UI). */
 export const ANALYSIS_SCHEMA = {
@@ -101,16 +106,22 @@ export function csvCell(v: string | number | null | undefined): string {
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 export const CSV_HEADERS = ["id", "source", "stage", "priority", "score", "category", "name", "company", "email", "budget_usd", "deadline", "interest", "urgency", "sentiment", "summary", "draft_reply"];
-export function toCSV(items: Item[]): string {
+export function toCSV(items: Item[], stages: StageDef[] = DEFAULT_STAGES): string {
   const rows = items.map((i) => {
     const { analysis: a } = i;
-    return [i.lead.id, i.lead.source, i.stage, priorityLabel(i.score), i.score, a.category, a.fields.name, a.fields.company, a.fields.email, a.fields.budget_usd, a.fields.deadline, a.fields.interest, a.signals.urgency, a.signals.sentiment, a.summary, a.reply].map(csvCell).join(",");
+    return [i.lead.id, i.lead.source, stages.find((x) => x.id === i.stage)?.label ?? i.stage, priorityLabel(i.score), i.score, a.category, a.fields.name, a.fields.company, a.fields.email, a.fields.budget_usd, a.fields.deadline, a.fields.interest, a.signals.urgency, a.signals.sentiment, a.summary, a.reply].map(csvCell).join(",");
   });
   return [CSV_HEADERS.join(","), ...rows].join("\r\n") + "\r\n";
 }
 
 // ---------- Webhook ----------
-export type WebhookFormat = "slack" | "generic";
+export type WebhookFormat = "slack" | "discord" | "teams" | "generic";
+export const WEBHOOK_FORMATS: Record<WebhookFormat, { label: string; hint: string }> = {
+  slack: { label: "Slack message ({text})", hint: "Slack incoming webhook" },
+  discord: { label: "Discord message ({content})", hint: "Discord channel webhook (JSON, no @mentions)" },
+  teams: { label: "Microsoft Teams (Adaptive Card)", hint: "Teams Workflows webhook" },
+  generic: { label: "Generic JSON (Zapier / n8n / Make)", hint: "Any HTTPS endpoint" },
+};
 /** Accept only https URLs (http allowed for localhost testing). */
 export function validateWebhookUrl(u: string): URL {
   let url: URL;
@@ -122,15 +133,51 @@ export function validateWebhookUrl(u: string): URL {
 }
 /** Escape Slack control characters so message text cannot trigger <!channel> or links. */
 export const slackEscape = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const lineFor = (i: Item, esc: (t: string) => string) => `${priorityLabel(i.score)} (${i.score}) ${i.analysis.category.replace("_", " ")} — ${esc(i.analysis.fields.name ?? "Unknown")}${i.analysis.fields.company ? ` @ ${esc(i.analysis.fields.company)}` : ""}: ${esc(i.analysis.summary)}`;
 export function webhookPayload(items: Item[], format: WebhookFormat): unknown {
-  if (format === "slack") {
-    const lines = items.map((i) => `• *${priorityLabel(i.score)} (${i.score})* ${i.analysis.category.replace("_", " ")} — ${slackEscape(i.analysis.fields.name ?? "Unknown")}${i.analysis.fields.company ? ` @ ${slackEscape(i.analysis.fields.company)}` : ""}: ${slackEscape(i.analysis.summary)}`);
-    return { text: `FlowPilot: ${items.length} item(s)\n${lines.join("\n")}` };
+  const head = `FlowPilot: ${items.length} item(s)`;
+  if (format === "slack") return { text: `${head}\n${items.map((i) => "• *" + lineFor(i, slackEscape).replace(") ", ")* ")).join("\n")}` };
+  if (format === "discord") {
+    const body = `**${head}**\n${items.map((i) => "• " + lineFor(i, (t) => t)).join("\n")}`;
+    // allowed_mentions.parse = [] stops message text from pinging @everyone / roles / users.
+    return { username: "FlowPilot", content: body.length > 1900 ? body.slice(0, 1897) + "…" : body, allowed_mentions: { parse: [] } };
   }
-  return { source: "flowpilot-ai", count: items.length, items: items.map((i) => ({ id: i.lead.id, stage: i.stage, score: i.score, priority: priorityLabel(i.score), ...i.analysis })) };
+  if (format === "teams") {
+    return { type: "message", attachments: [{ contentType: "application/vnd.microsoft.card.adaptive", contentUrl: null, content: {
+      $schema: "http://adaptivecards.io/schemas/adaptive-card.json", type: "AdaptiveCard", version: "1.4",
+      body: [{ type: "TextBlock", text: head, weight: "Bolder", size: "Medium", wrap: true }, ...items.slice(0, 20).map((i) => ({ type: "TextBlock", text: lineFor(i, (t) => t), wrap: true }))],
+    } }] };
+  }
+  return { source: "flowpilot-ai", count: items.length, items: items.map((i) => ({ id: i.lead.id, stage: i.stage, score: i.score, priority: priorityLabel(i.score), tags: i.tags, ...i.analysis })) };
 }
-/** POSTs as text/plain (a CORS "simple request", so Slack/Zapier/n8n hooks work from a static page). The response is opaque in no-cors mode. */
-export async function sendWebhook(url: string, items: Item[], format: WebhookFormat, f: typeof fetch = fetch): Promise<void> {
+export type SendResult = { attempts: number };
+/**
+ * Slack / Teams / generic: POST as text/plain (a CORS "simple request", so it works from a static page; the response is opaque in no-cors mode).
+ * Discord: JSON in normal cors mode, so the real HTTP status is visible and 429/5xx are retried.
+ */
+export async function sendWebhook(url: string, items: Item[], format: WebhookFormat, f: typeof fetch = fetch, o: { retries?: number; delayMs?: number } = {}): Promise<SendResult> {
   const u = validateWebhookUrl(url);
-  await f(u.toString(), { method: "POST", mode: "no-cors", headers: { "content-type": "text/plain;charset=UTF-8" }, body: JSON.stringify(webhookPayload(items, format)) });
+  const body = JSON.stringify(webhookPayload(items, format));
+  const json = format === "discord";
+  const retries = o.retries ?? 0;
+  let last: unknown, made = 0;
+  for (let attempt = 1; attempt <= retries + 1; attempt++) {
+    made = attempt;
+    try {
+      const res = await f(u.toString(), json
+        ? { method: "POST", headers: { "content-type": "application/json" }, body }
+        : { method: "POST", mode: "no-cors", headers: { "content-type": "text/plain;charset=UTF-8" }, body });
+      if (json && !res.ok) {
+        if (res.status !== 429 && res.status < 500) throw Object.assign(new Error(`Endpoint answered HTTP ${res.status}`), { fatal: true });
+        throw new Error(`Endpoint answered HTTP ${res.status}`);
+      }
+      return { attempts: attempt };
+    } catch (e) {
+      last = e;
+      if ((e as { fatal?: boolean }).fatal || attempt > retries) break;
+      await new Promise((r) => setTimeout(r, (o.delayMs ?? 300) * 2 ** (attempt - 1)));
+    }
+  }
+  const msg = (last as Error)?.message ?? "";
+  throw Object.assign(new Error(/HTTP \d+/.test(msg) ? msg : "Network error: the endpoint could not be reached"), { attempts: made });
 }
