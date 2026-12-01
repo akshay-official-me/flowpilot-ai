@@ -21,6 +21,7 @@ test("demo flow: load samples, move a card, export CSV, webhook validation", asy
   await expect(page.getByRole("region", { name: "Maria Keller" })).toContainText("$12,000");
   await page.getByLabel("Move to stage").selectOption("qualified");
   await expect(page.getByRole("region", { name: /Qualified/ })).toContainText("Maria Keller");
+  await page.getByRole("navigation", { name: "Views" }).getByRole("button", { name: "Integrations" }).click();
   const dl = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download CSV" }).click();
   expect((await dl).suggestedFilename()).toBe("flowpilot-export.csv");
@@ -43,6 +44,7 @@ test("webhook delivery to a real local echo server (no-cors text/plain POST)", a
     await page.goto("/");
     await page.getByRole("button", { name: /load sample inbox/i }).click();
     await expect(page.getByLabel("Pipeline board").getByText("Maria Keller")).toBeVisible();
+    await page.getByRole("navigation", { name: "Views" }).getByRole("button", { name: "Integrations" }).click();
     await page.getByLabel(/Webhook URL/).fill(`http://127.0.0.1:${port}/hook`);
     for (const fmt of ["slack", "generic"]) {
       await page.getByLabel("Payload format").selectOption(fmt);

@@ -6,7 +6,7 @@ export function Button({ variant = "primary", className, ...p }: ButtonHTMLAttri
     <button
       {...p}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
         variant === "primary" && "bg-primary text-primary-foreground hover:opacity-90",
         variant === "outline" && "border border-border bg-card hover:bg-muted",
         variant === "ghost" && "hover:bg-muted",
@@ -21,3 +21,5 @@ export function Card({ className, ...p }: HTMLAttributes<HTMLDivElement>) {
 export function Badge({ className, ...p }: HTMLAttributes<HTMLSpanElement>) {
   return <span {...p} className={cn("inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground", className)} />;
 }
+export const field = "min-h-11 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm";
+export const prioClass = (s: number) => (s >= 70 ? "bg-red-500/15 text-red-700 dark:text-red-300" : s >= 40 ? "bg-amber-500/15 text-amber-800 dark:text-amber-300" : "bg-muted text-muted-foreground");

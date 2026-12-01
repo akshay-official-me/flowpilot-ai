@@ -17,7 +17,7 @@ export function AIModePanel() {
       <div role="radiogroup" aria-label="AI mode" className="mt-2 grid grid-cols-2 gap-2">
         {([["demo", "Demo mode"], ["byok", "Use my own key"]] as const).map(([id, label]) => (
           <button key={id} role="radio" aria-checked={s.mode === id} onClick={() => s.setMode(id)}
-            className={cn("rounded-lg border px-3 py-2 text-sm", s.mode === id ? "border-primary bg-primary/10 font-medium" : "border-border hover:bg-muted")}>
+            className={cn("min-h-11 rounded-lg border px-3 py-2 text-sm", s.mode === id ? "border-primary bg-primary/10 font-medium" : "border-border hover:bg-muted")}>
             {label}
           </button>
         ))}
@@ -31,16 +31,16 @@ export function AIModePanel() {
           <div className="flex gap-2">
             <label className="sr-only" htmlFor="prov">Provider</label>
             <select id="prov" value={s.provider} onChange={(e) => s.setProvider(e.target.value as Provider)}
-              className="rounded-lg border border-border bg-background px-2 py-2 text-sm">
+              className="min-h-11 rounded-lg border border-border bg-background px-2 py-2 text-sm">
               {providers.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
             </select>
             <label className="sr-only" htmlFor="model">Model</label>
             <input id="model" value={s.model} onChange={(e) => s.setModel(e.target.value)} placeholder={DEFAULT_MODELS[s.provider]}
-              className="min-w-0 flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm" />
+              className="min-h-11 min-w-0 flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm" />
           </div>
           <label className="sr-only" htmlFor="key">API key</label>
           <input id="key" type="password" autoComplete="off" spellCheck={false} value={s.apiKey} onChange={(e) => s.setApiKey(e.target.value)}
-            placeholder="Paste your API key" className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
+            placeholder="Paste your API key" className="min-h-11 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
           <p className="text-xs text-muted-foreground">
             🔒 Your key stays in this browser tab&apos;s memory. It is never saved, logged or sent anywhere except directly to the provider you pick. Reloading clears it.
           </p>

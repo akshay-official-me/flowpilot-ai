@@ -12,7 +12,7 @@ export function SiteShell({ name, tagline, repo, children }: { name: string; tag
             <p className="hidden text-xs text-muted-foreground sm:block">{tagline}</p>
           </div>
           <nav aria-label="Site" className="flex items-center gap-2">
-            <a href={repo} target="_blank" rel="noopener noreferrer" className="rounded-lg px-3 py-2 text-sm hover:bg-muted">GitHub</a>
+            <a href={repo} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-sm hover:bg-muted">GitHub</a>
             <ThemeToggle />
           </nav>
         </div>
