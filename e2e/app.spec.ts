@@ -99,3 +99,44 @@ for (const theme of ["light", "dark"] as const) {
     }
   });
 }
+
+test("empty desk stays empty after onboarding and reload", async ({ page }) => {
+  await signedIn(page, "empty");
+  await expect(page.getByText("Messages", { exact: true }).locator("xpath=..")).toContainText("0");
+  await page.reload();
+  await expect(page.getByText("Messages", { exact: true }).locator("xpath=..")).toContainText("0");
+  await page.goto("/workspace/inbox/");
+  await expect(page.getByTestId("board-empty")).toBeVisible();
+});
+
+test("viewer is read-only in settings and inbox", async ({ page }) => {
+  await page.goto("/login/");
+  await page.getByRole("button", { name: /Continue as Tom/ }).click();
+  await expect(page).toHaveURL(/\/workspace\/$/);
+  await page.getByRole("button", { name: "Skip" }).click();
+  await page.goto("/workspace/settings/");
+  await expect(page.getByText(/Viewer: read only/)).toBeVisible();
+  await expect(page.locator("#trust")).toBeDisabled();
+  await expect(page.locator("#tone")).toBeDisabled();
+  await expect(page.locator("#sw-dig")).toBeDisabled();
+  await expect(page.getByText("Delete everything")).toHaveCount(0);
+  await page.goto("/workspace/inbox/");
+  await expect(page.getByRole("button", { name: /Add messages/ })).toHaveCount(0);
+});
+
+test("axe at 360px: scrollable tables are keyboard reachable", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "axe crashes headless Firefox on this host");
+  await page.setViewportSize({ width: 360, height: 800 });
+  await signedIn(page);
+  for (const p of ["/", "/workspace/team/", "/workspace/analytics/", "/workspace/integrations/"]) {
+    await page.goto(p);
+    await page.waitForTimeout(500);
+    await page.evaluate(axeSrc);
+    const res = await page.evaluate(async () => {
+      // @ts-expect-error injected
+      const r = await axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "best-practice"] });
+      return r.violations.filter((v: { id: string }) => v.id === "scrollable-region-focusable").map((v: { id: string }) => v.id);
+    });
+    expect(res, p).toEqual([]);
+  }
+});

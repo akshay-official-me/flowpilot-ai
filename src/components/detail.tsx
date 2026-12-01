@@ -8,10 +8,11 @@ import { priorityLabel, type Item, type StageDef } from "@/lib/flow";
 import { dueLabel, fromLocalInput, isOverdue, toLocalInput } from "@/lib/pipeline";
 import { TONES, TONE_LABEL, type Tone } from "@/lib/reply";
 
+const CAT_LABEL: Record<string, string> = { sales_lead: "Sales lead", support_request: "Support request", partnership: "Partnership", spam: "Spam", other: "Other" };
 type Props = {
   item: Item; stages: StageDef[]; now: number; aiOn: boolean; busyReply: boolean; onStop?: () => void; onClose: () => void;
   onMove: (s: string) => void; onReply: (r: string) => void; onGenerate: (t: Tone) => void; onCopied: () => void;
-  onDue: (d: number | null) => void; onAssign: (a: string) => void; onAddTag: (t: string) => void; onRemoveTag: (t: string) => void;
+  onDue: (d: number | null) => void; onAssign: (a: string) => void; onAddTag: (t: string) => void; onRemoveTag: (t: string) => void; readOnly?: boolean;
 };
 
 export function Detail(p: Props) {
@@ -24,7 +25,7 @@ export function Detail(p: Props) {
     try { await navigator.clipboard.writeText(sel.analysis.reply); setCopied(true); p.onCopied(); setTimeout(() => setCopied(false), 2000); } catch { setCopied(false); }
   };
   const rows: [string, string | null][] = [
-    ["Category", sel.analysis.category.replace("_", " ")], ["Priority", `${priorityLabel(sel.score)} (${sel.score}/100)`], ["Company", sel.analysis.fields.company], ["Email", sel.analysis.fields.email],
+    ["Category", CAT_LABEL[sel.analysis.category] ?? sel.analysis.category.replace("_", " ")], ["Priority", `${priorityLabel(sel.score)} (${sel.score}/100)`], ["Company", sel.analysis.fields.company], ["Email", sel.analysis.fields.email],
     ["Budget", sel.analysis.fields.budget_usd != null ? `$${sel.analysis.fields.budget_usd.toLocaleString("en-US")}` : null], ["Deadline", sel.analysis.fields.deadline], ["Interest", sel.analysis.fields.interest],
     ["Urgency", sel.analysis.signals.urgency], ["Sentiment", sel.analysis.signals.sentiment],
   ];
@@ -36,7 +37,7 @@ export function Detail(p: Props) {
           <Badge data-testid="approval-badge" className={sel.approval === "approved" ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300" : sel.approval === "rejected" ? "bg-red-500/15 text-red-700 dark:text-red-300" : "bg-amber-500/15 text-amber-800 dark:text-amber-300"}>{sel.approval === "approved" ? "Approved" : sel.approval === "rejected" ? "Rejected" : "Awaiting approval"}</Badge>
           <Badge>{sel.mode === "recorded" ? "Recorded demo result" : sel.mode === "heuristic" ? "Keyword heuristic" : "AI result"}</Badge>
           <label htmlFor="mv" className="sr-only">Move to stage</label>
-          <select id="mv" value={sel.stage} onChange={(e) => p.onMove(e.target.value)} className="min-h-11 rounded-lg border border-border bg-background px-2 py-1.5 text-sm">
+          <select id="mv" disabled={p.readOnly} value={sel.stage} onChange={(e) => p.onMove(e.target.value)} className="min-h-11 rounded-lg border border-border bg-background px-2 py-1.5 text-sm">
             {stages.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
           </select>
           <Button variant="ghost" onClick={p.onClose} aria-label="Close details">Close</Button>
@@ -57,6 +58,8 @@ export function Detail(p: Props) {
 
       <TraceView item={sel} />
 
+      <fieldset disabled={p.readOnly} className="min-w-0 space-y-4 border-0 p-0">
+      {p.readOnly && <p role="note" className="text-xs text-muted-foreground">Viewer: read only. You can read and copy, not edit.</p>}
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label htmlFor="due" className="text-sm font-semibold">Due date (SLA)</label>
@@ -78,21 +81,22 @@ export function Detail(p: Props) {
             <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (tag.trim()) { p.onAddTag(tag); setTag(""); } }}>
               <label htmlFor="add-tag" className="sr-only">Add a tag</label>
               <input id="add-tag" value={tag} onChange={(e) => setTag(e.target.value)} placeholder="Add tag…" maxLength={24} className={cn(field, "w-36")} />
-              <Button type="submit" variant="outline" disabled={!tag.trim()}>Add</Button>
+              <Button type="submit" variant="outline" className="shrink-0 whitespace-nowrap" disabled={!tag.trim()}>Add</Button>
             </form>
           </li>
         </ul>
       </div>
+      </fieldset>
 
       <div>
         <label htmlFor="reply" className="text-sm font-semibold">Draft reply (editable)</label>
-        <textarea id="reply" rows={7} value={sel.analysis.reply} onChange={(e) => p.onReply(e.target.value)} className={cn(field, "mt-1")} />
+        <textarea id="reply" readOnly={p.readOnly} rows={7} value={sel.analysis.reply} onChange={(e) => p.onReply(e.target.value)} className={cn(field, "mt-1")} />
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <label htmlFor="tone" className="sr-only">Reply tone</label>
           <select id="tone" value={tone} onChange={(e) => setTone(e.target.value as Tone)} className="min-h-11 rounded-lg border border-border bg-background px-2 text-sm">
             {TONES.map((t) => <option key={t} value={t}>{TONE_LABEL[t]} tone</option>)}
           </select>
-          <Button variant="outline" onClick={() => p.onGenerate(tone)} disabled={p.busyReply}>{p.busyReply ? "Writing…" : p.item.analysis.reply ? "Regenerate draft" : "Generate draft"}</Button>{p.busyReply && p.onStop && <Button variant="ghost" onClick={p.onStop}>Stop</Button>}
+          <Button variant="outline" onClick={() => p.onGenerate(tone)} disabled={p.busyReply || p.readOnly}>{p.busyReply ? "Writing…" : p.item.analysis.reply ? "Regenerate draft" : "Generate draft"}</Button>{p.busyReply && p.onStop && <Button variant="ghost" onClick={p.onStop}>Stop</Button>}
           <Button variant="outline" onClick={copy}>{copied ? "Copied ✓" : "Copy reply"}</Button>
           <span className="text-xs text-muted-foreground">{p.aiOn ? "Drafts written by your model; review before sending." : "Demo mode: drafts come from tone templates, not AI."}</span>
         </div>

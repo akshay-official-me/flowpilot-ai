@@ -12,7 +12,7 @@ type Props = {
   filters: Filters; setFilters: (f: Filters) => void; sort: SortKey; setSort: (s: SortKey) => void;
   selected: string | null; onSelect: (id: string) => void;
   checked: Set<string>; setChecked: (s: Set<string>) => void;
-  onBulkMove: (stage: string) => void; onBulkTag: (tag: string) => void; onBulkDelete: () => void; onBulkExport: (f: ExportFormat) => void;
+  onBulkMove: (stage: string) => void; onBulkTag: (tag: string) => void; onBulkDelete: () => void; onBulkExport: (f: ExportFormat) => void; readOnly?: boolean;
 };
 
 export function BoardView(p: Props) {
@@ -77,19 +77,19 @@ export function BoardView(p: Props) {
 
       {n > 0 && (
         <section aria-label="Bulk actions" className="space-y-2 rounded-xl border border-primary/50 bg-primary/5 p-3">
-          <p className="text-sm font-semibold" role="status">{n} selected</p>
+          <p className="text-sm font-semibold" role="status">{n} selected{p.readOnly ? " · Viewer: read only, export only" : ""}</p>
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <label htmlFor="b-move" className="sr-only">Move selected to stage</label>
-              <select id="b-move" value="" onChange={(e) => { if (e.target.value) p.onBulkMove(e.target.value); }} className={field}>
+              <select id="b-move" disabled={p.readOnly} value="" onChange={(e) => { if (e.target.value) p.onBulkMove(e.target.value); }} className={field}>
                 <option value="">Move selected to…</option>
                 {stages.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
               </select>
             </div>
             <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (tag.trim()) { p.onBulkTag(tag); setTag(""); } }}>
               <label htmlFor="b-tag" className="sr-only">Tag to add to selected</label>
-              <input id="b-tag" value={tag} onChange={(e) => setTag(e.target.value)} placeholder="Tag…" className={field} maxLength={24} />
-              <Button type="submit" variant="outline" disabled={!tag.trim()}>Add tag</Button>
+              <input id="b-tag" disabled={p.readOnly} value={tag} onChange={(e) => setTag(e.target.value)} placeholder="Tag…" className={field} maxLength={24} />
+              <Button type="submit" variant="outline" disabled={!tag.trim() || p.readOnly}>Add tag</Button>
             </form>
             <div className="flex gap-2">
               <label htmlFor="b-fmt" className="sr-only">Export format for selected</label>
@@ -104,7 +104,7 @@ export function BoardView(p: Props) {
                   <Button className="bg-red-700 text-white hover:bg-red-800" onClick={() => { p.onBulkDelete(); setConfirmDel(false); }}>Confirm delete {n}</Button>
                   <Button variant="ghost" onClick={() => setConfirmDel(false)}>Cancel</Button>
                 </>
-              ) : <Button variant="outline" onClick={() => setConfirmDel(true)}>Delete selected</Button>}
+              ) : <Button variant="outline" disabled={p.readOnly} onClick={() => setConfirmDel(true)}>Delete selected</Button>}
               <Button variant="ghost" onClick={() => { setChecked(new Set()); setConfirmDel(false); }}>Clear selection</Button>
             </div>
           </div>

@@ -86,3 +86,9 @@ button:active:not(:disabled) { transform: translateY(1px); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 .kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
+
+@media print {
+  :root, body { background: #fff !important; color: #000 !important; }
+  button, select, input, textarea, nav, header, aside, dialog, [role="switch"], [data-print-hide] { display: none !important; }
+  main { padding: 0 !important; }
+}

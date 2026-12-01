@@ -44,7 +44,7 @@ export function IntegrationsView(p: Props) {
         <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-sm font-semibold">Delivery log</h2>
           {p.deliveries.length > 0 && <Button variant="ghost" onClick={p.onClearLog}>Clear log</Button>}</div>
         {!p.deliveries.length ? <p className="mt-2 text-sm text-muted-foreground">No deliveries yet.</p> : (
-          <div className="mt-2 overflow-x-auto">
+          <div className="mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label="Delivery log, scrollable">
             <table className="w-full min-w-[34rem] text-left text-sm"><caption className="sr-only">Webhook delivery log</caption>
               <thead><tr className="text-xs text-muted-foreground"><th scope="col" className="py-1 pr-3">Time</th><th scope="col" className="pr-3">Destination</th><th scope="col" className="pr-3">Format</th><th scope="col" className="pr-3">Items</th><th scope="col" className="pr-3">Status</th><th scope="col" className="pr-3">Attempts</th><th scope="col"><span className="sr-only">Action</span></th></tr></thead>
               <tbody>{p.deliveries.map((d) => (

@@ -13,7 +13,7 @@ export default function Login() {
       <Link href="/" className="flex items-center gap-2 font-semibold"><Logo width={28} height={28} aria-hidden />FlowPilot</Link>
       <div><h1 className="font-display text-3xl font-semibold">Sign in</h1><p className="mt-1 text-sm text-muted-foreground">This is a demo: there are no real accounts, passwords or emails. One click opens a sample workspace stored only in this browser.</p></div>
       <Button className="w-full" onClick={() => go()}>Continue as Maya Okafor (demo)</Button>
-      <Button className="w-full" variant="outline" onClick={() => go("Tomasz Wieczorek", "tomasz@northgate.example")}>Continue as Tomás Ruiz, viewer (demo)</Button>
+      <Button className="w-full" variant="outline" onClick={() => go("Tomás Ruiz", "tomas@northgate.example")}>Continue as Tomás Ruiz, viewer (demo)</Button>
       <p className="text-xs text-muted-foreground">Maya is the workspace owner of Northgate Studio, a fictional company. <Link className="underline" href="/">Back to the overview</Link></p>
     </main>
   );

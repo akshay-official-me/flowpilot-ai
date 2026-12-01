@@ -31,7 +31,7 @@ export default function AnalyticsPage() {
         <Stat label="Runs" value={ev.length.toLocaleString()} hint={`last ${days} days`} />
         <Stat label="Approval rate" value={`${Math.round(rate * 100)}%`} hint="of decided drafts" tone={rate > 0.75 ? "ok" : "warn"} />
         <Stat label="Awaiting review" value={String(mix.pending)} hint="not yet approved or rejected" />
-        <Stat label="Median-ish latency" value={`${avgMs(ev)} ms`} hint="mean per run; demo mode is local" />
+        <Stat label="Mean latency" value={`${avgMs(ev)} ms`} hint="mean per run; demo mode is local" />
       </div>
       <Card className="space-y-2"><h2 className="font-display text-lg font-semibold">Runs per day</h2>
         <p className="text-sm text-muted-foreground">{peak.total ? `Peak: ${peak.total} runs on ${peak.label}.` : "No runs in this range."}</p>

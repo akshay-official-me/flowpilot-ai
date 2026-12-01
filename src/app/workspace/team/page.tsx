@@ -50,7 +50,7 @@ export default function TeamPage() {
             <Button type="submit" disabled={!canManage}>Send invitation</Button>{!canManage && <p className="text-xs text-muted-foreground">Only owners and admins can invite.</p>}
           </form></Card>
         <Card className="space-y-3"><h2 className="font-display text-lg font-semibold">What each role can do</h2>
-          <div className="overflow-x-auto"><table className="w-full min-w-[22rem] text-left text-xs"><thead><tr><th className="py-1 pr-2 font-medium">Capability</th>{ROLES.map((r) => <th key={r} className="px-1 text-center font-medium">{r}</th>)}</tr></thead>
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Role permissions table, scrollable"><table className="w-full min-w-[22rem] text-left text-xs"><thead><tr><th className="py-1 pr-2 font-medium">Capability</th>{ROLES.map((r) => <th key={r} className="px-1 text-center font-medium">{r}</th>)}</tr></thead>
             <tbody>{CAN.map(([c, rs]) => <tr key={c} className="border-t border-border"><td className="py-2 pr-2">{c}</td>{ROLES.map((r) => <td key={r} className="px-1 text-center">{rs.includes(r) ? <span aria-label="allowed">✓</span> : <span aria-label="not allowed" className="text-muted-foreground">–</span>}</td>)}</tr>)}</tbody></table></div>
         </Card>
       </div>

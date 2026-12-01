@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { NAV } from "./nav";
+import { useCanEdit } from "@/lib/ws";
 import { useWorkspace } from "@/lib/workspace";
 import { cn } from "@/lib/cn";
 
@@ -11,6 +12,7 @@ type Cmd = { id: string; label: string; hint: string; run: () => void };
 export function Palette({ onClose }: { onClose: () => void }) {
   const router = useRouter();
   const ref = useRef<HTMLDialogElement>(null);
+  const can = useCanEdit();
   const { items, setModal, loadSamples, ai, sampleLeft } = useWorkspace();
     const [q, setQ] = useState("");
   const [i, setI] = useState(0);
@@ -19,7 +21,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
   const go = (href: string) => () => router.push(href);
   const cmds = useMemo<Cmd[]>(() => [
     ...NAV.map((n) => ({ id: n.href, label: `Go to ${n.label}`, hint: "Page", run: go(n.href) })),
-    { id: "samples", label: sampleLeft ? `Load ${sampleLeft} sample messages` : "Sample messages are loaded", hint: "Action", run: () => { router.push("/workspace/inbox/"); if (sampleLeft) void loadSamples(); } },
+    { id: "samples", label: sampleLeft ? `Load ${sampleLeft} sample messages` : "Sample messages are loaded", hint: "Action", run: () => { router.push("/workspace/inbox/"); if (sampleLeft && can) void loadSamples(); } },
     { id: "import", label: "Import messages (CSV, .eml, .mbox)", hint: "Action", run: go("/workspace/inbox/#import") },
     { id: "keys", label: "Keyboard shortcuts", hint: "Help", run: () => setModal({ k: "help" }) },
     { id: "theme", label: "Toggle light / dark", hint: "Action", run: () => { const d = document.documentElement; const on = !d.classList.contains("dark"); d.classList.toggle("dark", on); try { localStorage.setItem("theme", on ? "dark" : "light"); } catch { /* private mode */ } } },

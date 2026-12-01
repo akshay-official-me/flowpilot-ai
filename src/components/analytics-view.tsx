@@ -10,7 +10,7 @@ function Table({ caption, head, rows }: { caption: string; head: string[]; rows:
   return (
     <details className="mt-2 text-sm">
       <summary className="inline-flex min-h-11 cursor-pointer items-center font-medium text-primary">Show data table</summary>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Analytics data table, scrollable">
         <table className="mt-1 w-full text-left text-xs"><caption className="sr-only">{caption}</caption>
           <thead><tr>{head.map((h) => <th key={h} scope="col" className="border-b border-border py-1 pr-3 font-semibold">{h}</th>)}</tr></thead>
           <tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => (j === 0 ? <th key={j} scope="row" className="py-1 pr-3 font-normal">{c}</th> : <td key={j} className="py-1 pr-3 tabular-nums">{c}</td>))}</tr>)}</tbody>

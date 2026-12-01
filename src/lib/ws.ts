@@ -63,7 +63,7 @@ export function setOutcome(outcome: Outcome) {
 }
 
 function lcg(seed: number) { let s = seed; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; }
-const NAMES = ["Maya Okafor", "Daniel Reyes", "Priya Natarajan", "Tomasz Wieczorek"];
+const NAMES = ["Maya Okafor", "Daniel Reyes", "Priya Natarajan", "Tomás Ruiz"];
 const CATS: Category[] = ["sales_lead", "support_request", "partnership", "spam", "other"];
 
 export function seedEvents(now: number, days = 28): Ev[] {
@@ -94,7 +94,7 @@ export function seed(session: NonNullable<WS["session"]>): WS {
     m("Maya Okafor", "maya@northgate.example", "Owner", "active", 5 * 60_000),
     m("Daniel Reyes", "daniel@northgate.example", "Admin", "active", 2 * 3600_000),
     m("Priya Natarajan", "priya@northgate.example", "Editor", "active", DAY),
-    m("Tomasz Wieczorek", "tomasz@northgate.example", "Viewer", "active", 3 * DAY),
+    m("Tomás Ruiz", "tomas@northgate.example", "Viewer", "active", 3 * DAY),
     m("Ines Duarte", "ines@northgate.example", "Viewer", "invited", null),
   ];
   w.events = seedEvents(now);
@@ -124,5 +124,7 @@ export function signIn(name = "Maya Okafor", email = "maya@northgate.example") {
   if (cur.members.length) commit({ ...cur, session: { name, email, role: name === "Maya Okafor" ? "Owner" : "Viewer" } });
   else commit(seed({ name, email, role: name === "Maya Okafor" ? "Owner" : "Viewer" }));
 }
+/** Viewers are read-only: every editing control is disabled for them. */
+export function useCanEdit(): boolean { const w = useWS(); return w?.session?.role !== "Viewer"; }
 export function signOut() { update((w) => ({ ...w, session: null })); }
 export function wipeWorkspace() { commit(empty()); }
