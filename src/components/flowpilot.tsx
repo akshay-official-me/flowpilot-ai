@@ -177,9 +177,9 @@ export function FlowPilot() {
   return (
     <div className="space-y-6">
       <section>
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Turn a messy inbox into a prioritised pipeline</h1>
+        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">An AI agent that triages your inbox for you</h1>
         <p className="mt-3 max-w-2xl text-muted-foreground">
-          Paste or import leads and support emails. AI classifies each one, extracts structured fields, scores priority and drafts a reply. Work them on a board with SLA timers, rules and analytics, then export to Notion or Airtable or push to Slack, Discord or Teams.
+          Stop spending hours reading and sorting enquiries by hand. Paste or import leads and support emails; the AI agent classifies each one, extracts structured fields, scores priority and drafts a reply. Work them on a board with SLA timers, rules and analytics, then export to Notion or Airtable or push to Slack, Discord or Teams.
         </p>
         <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span>Saved in this browser only. No account, no server.</span>

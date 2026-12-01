@@ -1,6 +1,6 @@
 # FlowPilot AI
 
-**Turn a messy inbox of leads and support emails into a prioritised, exportable pipeline — AI classifies, extracts, scores and drafts replies, you stay in control.**
+**An AI inbox agent that cuts manual triage: it classifies, extracts, scores and drafts replies for leads and support emails, turning a messy inbox into a prioritised, exportable pipeline while you stay in control.** A built portfolio demo of intelligent workflow automation by Akshay Kumar (AI engineer).
 
 **Live demo:** https://flowpilot-ai-69w.pages.dev · **Source:** https://github.com/akshay-official-me/flowpilot-ai
 

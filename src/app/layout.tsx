@@ -8,8 +8,8 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 const url = "https://flowpilot-ai-69w.pages.dev";
-const title = "FlowPilot AI — inbox to pipeline";
-const description = "Classify, extract, score and reply to leads and support emails with AI. Portfolio demo by Akshay Kumar.";
+const title = "FlowPilot AI — AI inbox agent that automates triage";
+const description = "An AI inbox agent that cuts manual triage: it classifies, extracts, scores and drafts replies for leads and support emails, with a human in the loop. Built demo by Akshay Kumar, AI engineer.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(url),
