@@ -1,4 +1,6 @@
-# QA — flowpilot-ai Wave 2 (commit d0ae106, live https://flowpilot-ai-69w.pages.dev) — 1 Dec 2026 — OVERALL: FAIL (3 blocking, quick fixes)
+# QA — flowpilot-ai Wave 2 (code 013ec79, live https://flowpilot-ai-69w.pages.dev) — 1 Dec 2026 — OVERALL: PASS (re-test after fixes)
+**Re-test (live, fresh browser contexts): D1 was my test error, withdrawn.** My selector matched the wizard legend text ("or an empty desk") instead of the radio, so Sample inbox stayed selected. With the radio checked, Empty desk gives 0 messages. D2 fixed: viewer Settings all disabled with "Viewer: read only", no Add messages, reply box read-only. D3 fixed: axe 0 violations and no overflow on all 12 pages, landing and item page at 360 in light and dark. D4 Add button 61x44, no wrap. D5 viewer is Tomás Ruiz. D7 print hides buttons, white background. Open, low, non-blocking: D8, D9, viewer tone select on item detail still enabled.
+
 Reviewer: QA Engineer 2. Against PRODUCT-UPGRADE.md + DESIGN-BAR.md. Real Chromium click-through of the live site, 1280 and 360, light and dark.
 
 ## Verdict by area
@@ -16,12 +18,12 @@ Reviewer: QA Engineer 2. Against PRODUCT-UPGRADE.md + DESIGN-BAR.md. Real Chromi
 | Exports / webhook | PASS | CSV (10 rows), JSON valid, Notion/Airtable present; webhook failure shows in delivery log: "Failed ✗ Network error…, 3 attempts, Retry". API keys labelled simulated ("do not authenticate anything") |
 | Evals | PASS | 18 cases, runs live: 83% (15/18) with per-category table; honestly says it tests the heuristic |
 | Light/dark, 360px | PASS* | Both designed, not inverted; 360 hamburger nav works. See D3, D8 |
-| Accessibility (axe 2a/2aa/21aa/best-practice) | FAIL | 0 violations on all 12 pages, item page and open detail panel (light+dark, 1280+360, settled), EXCEPT `scrollable-region-focusable` at 360 on landing and /workspace/team (D3). Earlier dark "color-contrast" hits were mid-transition artefacts, not real |
+| Accessibility (axe 2a/2aa/21aa/best-practice) | PASS (after D3 fix) | 0 violations on all 12 pages, item page and open detail panel (light+dark, 1280+360, settled), EXCEPT `scrollable-region-focusable` at 360 on landing and /workspace/team (D3). Earlier dark "color-contrast" hits were mid-transition artefacts, not real |
 | research/COMPETITORS.md honesty | PASS | Spot-checked live pages today: Zapier $19.99 + "Approval requests", n8n "Human approval for tool calls", Lindy $29.99/$9,999.50/50 credits, Front $25/$65/$105 + $0.39. Complaints marked [not found], gaps stated. Not confirmed: n8n € prices (page is client-rendered, not found in static HTML) |
 | Simulated parts labelled | PASS | Team, billing, keys, notifications, 28-day history labelled sample/simulated on page, landing FAQ and settings |
 | Design review: no generic AI look | PASS | Own identity (dispatch-desk: dark green/amber/vermilion, Bricolage + Plex mono, custom icons, pipeline illustration, specific Northgate Studio sample data, no emoji icons, no lorem). Screenshots in docs/design-review/ (landing, overview, inbox, item, approvals, evals, analytics, 1280 + 360, light + dark) |
 
-## Defects (numbered). 1-3 block PASS
+## Defects (numbered). D1 withdrawn, D2-D7 fixed and verified; D8, D9 open (low)
 - **D1 (High, functional):** onboarding "Empty desk" still loads the 6 sample messages (overview shows MESSAGES 6, inbox 6 cards, LS `flowpilot:v1` created). `src/app/workspace/page.tsx:23` skips loading for `empty`, but use-board (`src/lib/use-board.ts:~25`) seeds samples when the board is empty and nothing is stored. Fix: persist an explicit "seeded/empty chosen" flag (or write empty state to `flowpilot:v1` on finish) so a deliberate empty desk stays empty and shows the empty state.
 - **D2 (High, security/role):** Viewer (Tomás) can change Settings: approval policy (trust ladder to "Auto-approve confident"), AI mode, tone, switches, "Delete everything", and use Add messages; the change persists and is logged. Team page says "Roles control what each person can do", and only Save/Delete-all are disabled. Fix: disable all Settings controls and Add/import/delete/bulk actions for Viewer (and at least the trust ladder for Editor); show a "Viewer: read only" note.
 - **D3 (Medium, a11y, axe serious):** `scrollable-region-focusable` at 360 on landing (`.overflow-x-auto` compare table) and /workspace/team. Fix: add `tabIndex={0}`, `role="region"` and `aria-label` to those scroll wrappers.
@@ -40,7 +42,7 @@ Reviewer: QA Engineer 2. Against PRODUCT-UPGRADE.md + DESIGN-BAR.md. Real Chromi
 ## Not verified
 BYOK streaming against a real provider (no key), live Slack/Discord/Teams delivery, n8n EUR prices, Firefox/Safari, real printing to PDF, screen-reader speech. Playwright e2e not re-run (live click-through done instead).
 
-Re-test after D1-D3: I will rerun the same checks and flip to PASS. Previous review (30 Nov, v3) is kept below.
+Previous review (30 Nov, v3) is kept below.
 
 ---
 # QA — flowpilot-ai (30 Nov 2026) — OVERALL: PASS (with 3 non-blocking fixes)
