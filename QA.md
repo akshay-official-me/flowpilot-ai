@@ -55,3 +55,8 @@ Defects:
 4. [Info] Chrome blocks local-echo webhook e2e on the live HTTPS site; keep these tests local-only (or gate on BASE_URL) so live runs are green.
 5. [Info] Discord/Teams delivery to real services untested (noted by Developer).
 Untested: BYOK with a live key, real Slack/Discord/Teams endpoints, WebKit/Safari, axe in Firefox.
+
+## Polish re-check on live 2026-12-01: PASS (ec694ff, https://flowpilot-ai-69w.pages.dev)
+- Headers: CSP (form-action none, frame-ancestors none), X-Frame-Options DENY, nosniff, referrer policy present. No CSP violations in console; sample inbox, analyze board and webhook POST (intercepted https hook) work at 360px.
+- Importing a 500-message mbox shows "First 200 of 500 messages imported from 500.mbox (limit 200)." (PASS).
+- React #418 (hydration mismatch, harmless): reproduced on ALL THREE sites, not only flowpilot, in Chromium and Firefox at ~1 in 15 loads (flow 1/15 Chromium, ib 1/15 + dc 1/15 Firefox; 1 more flow hit in 60 Chromium). Served HTML is byte-identical across 8 fetches, so the mismatch is client-side first-render (shared template pattern, e.g. Date.now/localStorage/theme state read during first render; flowpilot use-board.ts:12 useState(() => Date.now()) is one candidate, unconfirmed). React recovers by client-rendering: after a hit, sample inbox loaded and theme toggle worked. No user-visible impact seen. Fix (non-blocking): initialise time/localStorage/theme state to a fixed value and set it in useEffect. Unverified: exact source line.
