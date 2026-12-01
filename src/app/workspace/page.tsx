@@ -9,12 +9,14 @@ import { approvalRate, since } from "@/lib/wsa";
 import { logActivity, update, useWS } from "@/lib/ws";
 import { useWorkspace } from "@/lib/workspace";
 
-function Wizard() {
+const SAMPLE_COUNT = 6;
+function countFor(pick: string) { return pick === "samples" ? SAMPLE_COUNT : pick === "empty" ? 0 : (DATASETS.find((d) => d.id === pick)?.leads.length ?? 0); }
+
+function Wizard({ pick, setPick }: { pick: string; setPick: (p: string) => void }) {
   const ws = useWS()!;
   const w = useWorkspace();
   const [step, setStep] = useState(0);
   const [name, setName] = useState(ws.settings.workspace);
-  const [pick, setPick] = useState("samples");
   const [busy, setBusy] = useState(false);
   const finish = async () => {
     setBusy(true);
@@ -36,7 +38,8 @@ function Wizard() {
           ))}</fieldset>
       )}
       {step === 2 && (
-        <div className="space-y-2 text-sm"><p><strong>Demo mode</strong> is on: free, offline and rule-based, with template replies. It is labelled everywhere it is used.</p>
+        <div className="space-y-2 text-sm"><p>You will start with <strong>{countFor(pick)} message{countFor(pick) === 1 ? "" : "s"}</strong>.</p>
+          <p><strong>Demo mode</strong> is on: free, offline and rule-based, with template replies. It is labelled everywhere it is used.</p>
           <p className="text-muted-foreground">Want real model output? Add your own OpenAI, Anthropic or Gemini key in <Link className="underline" href="/workspace/settings/#ai">Settings</Link>. The key stays in this browser.</p></div>
       )}
       <div className="flex flex-wrap gap-2">
@@ -51,6 +54,7 @@ function Wizard() {
 export default function Overview() {
   const ws = useWS()!;
   const w = useWorkspace();
+  const [pick, setPick] = useState("samples");
   const { items, b } = w;
   const pending = pendingItems(items);
   const overdue = items.filter((i) => isOverdue(i, w.stages, b.now)).length;
@@ -68,9 +72,9 @@ export default function Overview() {
   return (
     <div className="space-y-5">
       <PageHeader title={`${hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"}, ${first}`} sub={`${ws.settings.workspace} · ${pending.length} awaiting your approval${overdue ? ` · ${overdue} overdue` : ""}`} />
-      {!ws.onboarded && <Wizard />}
+      {!ws.onboarded && <Wizard pick={pick} setPick={setPick} />}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Messages" value={String(items.length)} hint="on your board" />
+        <Stat label="Messages" value={String(!ws.onboarded && !items.length ? countFor(pick) : items.length)} hint={!ws.onboarded && !items.length ? "loads when you finish setup" : "on your board"} />
         <Stat label="Awaiting approval" value={String(pending.length)} hint={pending.length ? "nothing is sent until approved" : "queue is clear"} tone={pending.length ? "warn" : "ok"} />
         <Stat label="Overdue" value={String(overdue)} hint="past their SLA" tone={overdue ? "warn" : "ok"} />
         <Stat label="Approval rate (7d)" value={week.length ? `${Math.round(approvalRate(week) * 100)}%` : "–"} hint="from run history" />

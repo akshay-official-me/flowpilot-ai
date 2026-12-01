@@ -93,7 +93,7 @@ export function Detail(p: Props) {
         <textarea id="reply" readOnly={p.readOnly} rows={7} value={sel.analysis.reply} onChange={(e) => p.onReply(e.target.value)} className={cn(field, "mt-1")} />
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <label htmlFor="tone" className="sr-only">Reply tone</label>
-          <select id="tone" value={tone} onChange={(e) => setTone(e.target.value as Tone)} className="min-h-11 rounded-lg border border-border bg-background px-2 text-sm">
+          <select id="tone" disabled={p.readOnly} value={tone} onChange={(e) => setTone(e.target.value as Tone)} className="min-h-11 rounded-lg border border-border bg-background px-2 text-sm">
             {TONES.map((t) => <option key={t} value={t}>{TONE_LABEL[t]} tone</option>)}
           </select>
           <Button variant="outline" onClick={() => p.onGenerate(tone)} disabled={p.busyReply || p.readOnly}>{p.busyReply ? "Writing…" : p.item.analysis.reply ? "Regenerate draft" : "Generate draft"}</Button>{p.busyReply && p.onStop && <Button variant="ghost" onClick={p.onStop}>Stop</Button>}

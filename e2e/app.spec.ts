@@ -140,3 +140,33 @@ test("axe at 360px: scrollable tables are keyboard reachable", async ({ page, br
     expect(res, p).toEqual([]);
   }
 });
+
+test("wizard shows the real message count for the chosen dataset", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Open the demo workspace" }).first().click();
+  await page.getByRole("button", { name: /Continue as Maya/ }).click();
+  await page.getByLabel("Workspace name").waitFor();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByLabel(/Support tickets/).check();
+  await page.getByRole("button", { name: "Next" }).click();
+  const n = (await page.getByText(/You will start with/).textContent())!.match(/(\d+) message/)![1];
+  expect(Number(n)).toBeGreaterThan(0);
+  await expect(page.getByText("Messages", { exact: true }).locator("xpath=..")).toContainText(n);
+});
+
+test("viewer: tone select disabled in item detail; trace rows wrap at 360px", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await signedIn(page);
+  await page.goto("/login/");
+  await page.getByRole("button", { name: /Continue as Tom/ }).click();
+  await expect(page).toHaveURL(/\/workspace\/$/);
+  await page.keyboard.press("Control+k");
+  await page.keyboard.type("item");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/inbox\/item\/\?id=/);
+  const tone = page.locator("#tone").first();
+  await expect(tone).toBeVisible({ timeout: 10000 });
+  await expect(tone).toBeDisabled();
+  const clipped = await page.locator("[data-testid=trace] summary span").evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).length);
+  expect(clipped).toBe(0);
+});

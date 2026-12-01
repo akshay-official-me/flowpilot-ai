@@ -85,7 +85,7 @@ button, a, summary, select, input, textarea { transition: background-color 150ms
 button:active:not(:disabled) { transform: translateY(1px); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-.kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
+.kicker { font-family: var(--font-mono); font-size: 12px; letter-spacing: .05em; word-spacing: 0; text-transform: uppercase; color: var(--muted-foreground); }
 
 @media print {
   :root, body { background: #fff !important; color: #000 !important; }

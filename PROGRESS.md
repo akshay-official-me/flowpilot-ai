@@ -8,3 +8,4 @@ Unverified: BYOK streaming not tested live; Discord/Teams webhooks not tested li
 Deploy: NODE_ENV=production npm run build && wrangler pages deploy out --project-name flowpilot-ai (token via vault).
 Earlier (v1-v3, 1 Dec): classify/extract/score/draft engine, approvals+audit, evals (18 cases), rules/SLA, webhooks, exports, import, datasets, design "dispatch desk" (Bricolage/Instrument/Plex, self-hosted).
 - 1 Dec: QA fixes D2-D7,D9 deployed (013ec79). D1 not reproducible (e2e passes local+live). D8 not verified.
+- QA round 3 fixed: kicker spacing, trace rows wrap, wizard shows real message count, tone select disabled for viewers (e2e added).
