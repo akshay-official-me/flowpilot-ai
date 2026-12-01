@@ -1,0 +1,33 @@
+{
+  "slack": {
+    "text": "FlowPilot: 6 item(s)\n• *High (90)* sales lead — Maria Keller @ BrightSmile Dental: Dental clinic group wants automated triage of website enquiries; $12k budget, start next month.\n• *Medium (65)* support request — Tom Alvarez @ Harbour Logistics: Repeat report: invoice export broken since Monday; customer needs it tomorrow for quarter close.\n• *Low (25)* partnership — Priya Nair @ Northstar Studio: Marketing agency wants to resell the automation setup and asks for a call.\n• *Low (0)* spam — Unknown: Unsolicited SEO / crypto promotion.\n• *Low (30)* support request — Jon Weiss @ Weiss Design: Customer asks how to change the email address on their account.\n• *High (70)* sales lead — Ameena Rahman @ Greenleaf Goods: Online store wants orders synced to a CRM as contacts; ~$3k budget, exploring."
+  },
+  "generic": {
+    "source": "flowpilot-ai",
+    "count": 6,
+    "items": [
+      {
+        "id": "s1",
+        "stage": "new",
+        "score": 90,
+        "priority": "High",
+        "category": "sales_lead",
+        "summary": "Dental clinic group wants automated triage of website enquiries; $12k budget, start next month.",
+        "fields": {
+          "name": "Maria Keller",
+          "company": "BrightSmile Dental",
+          "email": "maria@brightsmile.example",
+          "budget_usd": 12000,
+          "deadline": "Start next month",
+          "interest": "Enquiry triage automation"
+        },
+        "signals": {
+          "urgency": "medium",
+          "sentiment": "positive",
+          "buying_intent": true
+        },
+        "reply": "Hi Maria,\n\nThanks for reaching out. Automating triage for website enquiries across your five locations is a good fit for what we build. Could we book a 30-minute call this week to understand your current form and the kinds of enquiries you receive?\n\nBest regards"
+      }
+    ]
+  }
+}
