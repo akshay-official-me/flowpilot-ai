@@ -40,3 +40,18 @@ Live e2e vs https://flowpilot-ai-69w.pages.dev: 2/2 pass (load, theme/BYOK note,
 axe (a/aa/best-practice): 0 violations light+dark, 360+1280, with sample board and a card open.
 Method: independent run on the LIVE URL, headless Chromium, 1 Dec 2026. Meta: title, description, og:image (https abs), twitter tags present; og.png 200 image/png 1200x630; robots.txt present. Secrets: git grep + live JS bundles: none. README has pitch, screenshot, features, stack, how-it-works, live link, honest limits; BYOK still marked untested with a live key. Untested: BYOK with a real key, WebKit/Safari, screen reader.
 No failures.
+
+## Live QA, feature batch (efa3e10) 2026-12-01: PASS on https://flowpilot-ai-69w.pages.dev; 5 non-blocking defects
+IMPORTANT: https://flowpilot-ai.pages.dev (the URL in the QA brief) is NOT this app. It serves an unrelated "FlowPilot AI | Ecommerce Automation" marketing page. The real demo is https://flowpilot-ai-69w.pages.dev (README links it correctly). Do not share the shorter URL; check who owns that Pages project.
+- Repo e2e vs live: 15/18 pass; the 3 failures are the local-echo webhook tests that cannot run against an HTTPS page (Chrome blocks public-HTTPS to loopback). Instead verified on live by intercepting an https hook URL: Slack, Discord (JSON, allowed_mentions {parse:[]}), Teams (adaptive card) and generic all valid JSON; Discord HTTP 500 -> 3 attempts -> "Failed ✗ HTTP 500" in the delivery log, Retry then shows Sent. axe + 44px targets pass light/dark 360/1280.
+- Webhook URL validation: http:, javascript:, file:, ftp: and user:pass@ are refused; https://localhost and 169.254.169.254 are only attempted from the user's own browser (fails, no SSRF; there is no backend).
+- XSS/injection: CSV/eml/mbox/pasted text with <script>, <img onerror>, Slack `<!channel> <!here> <@U123> <http://evil|x>`, `@everyone`: nothing executes, Slack payload escapes `<`/`>` as &lt;/&gt; (no broadcast), Discord forbids mentions. Notion CSV and CSV exports: no cell starts with = + - @ (cells begin "From:"); sender names that look like formulas become "Unknown sender".
+- Tampered localStorage (garbage, [], null, 5 MB, XSS name, invalid stage): app loads, no crash. Files: 500-message mbox capped at 200 (3 s), binary .eml and empty .eml -> "No messages found", 3 MB message OK, multipart HTML eml imports as text.
+- Own-key mode without a key: announces "Enter an API key above to enable AI analysis." (status region) then analyses with the labelled heuristic; demo free text labelled heuristic; "?" opens help; 0 overflow at 360px.
+Defects:
+1. [Low/security hardening] No Content-Security-Policy or frame protection headers on flowpilot-ai-69w.pages.dev (docuchat sends CSP, X-Frame-Options, no-referrer). Add a `_headers` file: CSP with connect-src https:, frame-ancestors 'none'.
+2. [Low] The 200-message cap on import is silent for the mbox case ("Imported 200 message(s)" without saying 300 were skipped). Say "first 200 of N".
+3. [Low] In own-key mode with no key, Analyze still runs (heuristic) and the only notice is a status-region line; make it a visible alert or disable the button.
+4. [Info] Chrome blocks local-echo webhook e2e on the live HTTPS site; keep these tests local-only (or gate on BASE_URL) so live runs are green.
+5. [Info] Discord/Teams delivery to real services untested (noted by Developer).
+Untested: BYOK with a live key, real Slack/Discord/Teams endpoints, WebKit/Safari, axe in Firefox.
