@@ -75,3 +75,18 @@ Untested: BYOK with a live key, real Slack/Discord/Teams endpoints, WebKit/Safar
 - Responsive: 0 horizontal overflow at 360px in light and dark across all 6 views plus the open detail/trace.
 - Lighthouse mobile (live): performance 96, accessibility 100, best practices 100, SEO 100.
 - Non-blocking notes: (1) approval state lives in localStorage, so a user can approve their own items by editing storage; fine for a client-only demo, but do not describe the queue as tamper-proof. (2) The 4 loopback webhook e2e tests should be local-only/skipped when BASE_URL is https. (3) Not verified: BYOK with a real key (no key available), real Slack/Discord/Teams endpoints, Firefox/WebKit axe, formula cells via multi-message live paste.
+
+## Design re-review on live, 2026-12-01, commit 08d1642: **PASS**
+Clean clone: lint clean, 71 unit tests, build OK, audit 0. Headers on 3 curls: 200, CSP, XFO DENY, nosniff.
+### Functional regression: PASS
+- Repo e2e against live: 21/25 pass. The 4 failures are the loopback-webhook tests that cannot run from an HTTPS page (same 4 as the earlier round, not a regression).
+- Axe 0 and 44px targets, light and dark, 360 and 1280 (in the 21). No sideways scroll on any of the 4 combinations.
+- Run trace, approval queue (6 waiting after sample load), rule added in Automation survives reload, "Send to webhook" disabled and a forced click made 0 outside requests.
+- Saved dark choice and OS dark preference both apply on load. No console errors, no React #418, on all 4 viewport and theme runs.
+### Design review: no generic AI look: **PASS**
+Screenshots: `docs/design-review/qa-{1280,360}-{light,dark}-{1-home,2-board,3-approvals}.png`.
+- Identity "dispatch desk": Bricolage Grotesque, Instrument Sans and Plex Mono; graph-paper hero with an animated email→classify→extract→score→draft→approve pipeline; vermilion on warm paper (light) and amber on green-black (dark), drawn separately. Custom SVG logo and icons. No purple, no emoji.
+- Reads as a product: ticket-style cards with priority and SLA chips, evidence-share bars in the trace, a real approval queue.
+- Different from insightboard-ai (ivory/navy serif editorial with chartreuse): yes.
+- Polish, not blockers: the filter selects truncate their labels at 1280 ("Sort: priorit"); the hero's lower left (Reset saved board) floats unaligned; the "Output schema" card header looks empty when collapsed.
+Not verified: live BYOK, Firefox/WebKit on live, Lighthouse re-run, the 4 loopback webhook tests (cover with local run).
