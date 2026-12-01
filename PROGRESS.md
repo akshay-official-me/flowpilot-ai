@@ -4,8 +4,9 @@ Feature pass (1 Dec): persistence (localStorage flowpilot:v1, flush on pagehide)
 Layout: src/lib (pipeline, inbox, reply, analytics, exporters, store, datasets, use-board) + src/components/*-view.tsx; flowpilot.tsx orchestrates.
 Gates: lint, 54 unit, build, e2e (chromium+firefox, port 4373) green; axe 0 + 44px targets in Chromium light/dark 360/1280.
 Decisions: localStorage not IndexedDB; URL/key never persisted; last stage = done (never overdue); synthetic sample timestamps; Discord JSON+status check, others no-cors opaque; shortcuts single-key, can be disabled.
-Known: axe crashes Firefox page on this host (skipped there); Discord/Teams not tested live; rule edit = delete+re-add; BYOK untested live; WebKit impossible here.
+Known: axe crashes Firefox page on this host (skipped there); Discord/Teams not tested live; BYOK untested live; WebKit impossible here.
 Deploy: npm run build && wrangler pages deploy out --project-name flowpilot-ai (npm ci --include=dev).
 Live Lighthouse mobile (1 Dec, feature release): perf 92-96, a11y 100, BP 96-100, SEO 100.
 Polish (1 Dec, 2nd): public/_headers (CSP connect-src https:, XFO DENY, nosniff, strict-origin-when-cross-origin); 'First 200 of N messages imported' notice; e2e 34 pass (chromium+firefox).
 AI repositioning (1 Dec, v2): README/hero/meta copy only, redeployed.
+Agent upgrade (1 Dec, v3): run trace UI (lib/trace.ts, trace-view), human approval queue + audit (pipeline approveItem/rejectItem; export/webhook gated to approved; legacy items load pending), eval panel (lib/evals.ts, 18 labelled cases; demo = heuristic, never recorded answers), rule edit in place, fix: empty-board edits now persist. Gates: lint, 71 unit, build, e2e 46 pass + 4 firefox-axe skips. Views now 6 (shortcuts 1-6). BYOK still untested live.

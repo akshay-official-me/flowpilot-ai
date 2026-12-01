@@ -19,6 +19,9 @@ Small teams read every enquiry by hand, decide what matters, copy details into a
 - **Custom stages** and an **automation rules editor** (if text/category/urgency/sentiment/score/budget matches → move to stage, add tag or assign).
 - **Reply drafts** in formal, friendly or brief tone with a copy button (template-based in demo mode, labelled; AI with your own key).
 - **Analytics:** volume over time, priority mix, time in stage, overdue count, as SVG charts with data tables.
+- **Agent run trace:** every message shows four expandable steps (classify → extract → score → draft), each with a confidence figure and its rationale. Confidence is the share of checkable evidence found in the message (cue words, extracted values that really appear in the text, draft quality checks), not a probability reported by a model.
+- **Human approval queue:** nothing is exported or sent to a webhook until a person approves it. Approve, edit the draft and approve, or reject. Rejections and edits are kept in an audit trail (edits store before/after text); editing an approved draft sends it back to the queue.
+- **Eval panel:** runs the pipeline over 18 hand-labelled fictional messages and shows accuracy per category plus urgency, sentiment, buying-intent and budget accuracy, with the misses listed. Demo mode evaluates the keyword heuristic (not the recorded sample answers); with your own key it evaluates your model (18 calls on your account).
 - **Per-item activity log**, tags and assignee.
 - **Integrations:** export CSV, JSON, Notion (CSV) or Airtable (JSON); webhook templates for Slack, Discord, Teams and generic JSON with a delivery/retry log and manual retry.
 - **Persistence** in this browser (localStorage), keyboard shortcuts (press ?), light/dark, responsive.
@@ -66,9 +69,11 @@ Deploy the `out/` folder to any static host (e.g. `wrangler pages deploy out --p
 - Browsers hide responses from cross-origin webhooks, so "sent" means the request was dispatched; confirm delivery on the Slack/Zapier/n8n side. Requests use `text/plain` to avoid CORS preflight, which Slack and most automation hooks accept.
 - The board is saved only in this browser (localStorage, ~5 MB limit); clearing site data erases it. The webhook URL and API key are never saved. Sample people and companies are fictional, and sample timestamps are synthetic.
 - Discord and Teams payloads are tested against a local server only, not live endpoints. Discord replies are checked for status; Slack, Teams and generic are fire-and-forget (opaque response). The delivery log stores the host only.
-- Rules are edited by deleting and re-adding; stage and rule limits are small by design. IndexedDB was not used.
+- Rules can be edited in place; stage and rule limits are small by design. IndexedDB was not used.
 - axe-core and 44px target checks run in Chromium (axe crashes the Firefox page on the build host); functional e2e runs in Chromium and Firefox.
 - Tested in Chromium and Firefox; Safari/WebKit was not tested (browser could not run on the build host).
+- Trace confidence is evidence-based and explained, not a calibrated probability. The eval set is small (18 cases) and hand-labelled by the author, so treat the numbers as a smoke test, not a benchmark.
+- Items saved before the approval feature load as "awaiting approval".
 - AI classification can be wrong; drafts are suggestions to review before sending.
 
 ## Built by
