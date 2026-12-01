@@ -1,3 +1,48 @@
+# QA — flowpilot-ai Wave 2 (commit d0ae106, live https://flowpilot-ai-69w.pages.dev) — 1 Dec 2026 — OVERALL: FAIL (3 blocking, quick fixes)
+Reviewer: QA Engineer 2. Against PRODUCT-UPGRADE.md + DESIGN-BAR.md. Real Chromium click-through of the live site, 1280 and 360, light and dark.
+
+## Verdict by area
+| Area | Verdict | Evidence |
+|---|---|---|
+| Clean clone, lint, unit, build, audit | PASS | `npm ci --include=dev` (NODE_ENV=production in this shell skips dev deps), lint 0, 75/75 tests, static build 19 routes, `npm audit` 0 vulns (also --omit=dev) |
+| Secrets in git / bundle | PASS | git grep and built `out/` have no keys/tokens; BYOK key is React state only: not in localStorage/sessionStorage, lost on reload (stricter than the brief) |
+| Headers / CSP | PASS | Live: CSP (default-src self, object-src none, frame-ancestors none, form-action none), nosniff, X-Frame DENY, referrer policy. No third-party requests in any flow (0 external except the user-typed webhook) |
+| XSS | PASS | `<img onerror>`, `<script>`, `<svg onload>` in message text, tag, workspace name: rendered as text, 0 injected nodes, 0 dialogs. CSV export neutralises `= + - @`; webhook rejects `javascript:` |
+| 12 pages + item page + share + print | PASS* | All load, 0 console/page errors, no horizontal overflow at 360 in either theme. Share link round-trips; bad/empty/tampered fragments show a clean "no snapshot" state; bogus item id and 404 are handled. Print hides sidebar (see D7) |
+| Landing, demo sign-in, onboarding | PASS* | One-click Maya/Tomás, 3-step wizard, checklist. See D1 (Empty desk) |
+| ⌘K, g-shortcuts, ? help | PASS | g i / g a / g e navigate, ⌘K "billing" navigates, ? opens help |
+| Persistence | PASS | Approvals and board survive reload (localStorage `fp:ws`, `flowpilot:v1`) |
+| Approvals queue, gate | PASS | Approve moves counts 8→7 waiting; Integrations says 6 held back when 2 approved; CSV had only approved rows; viewer has 0 Approve buttons |
+| Exports / webhook | PASS | CSV (10 rows), JSON valid, Notion/Airtable present; webhook failure shows in delivery log: "Failed ✗ Network error…, 3 attempts, Retry". API keys labelled simulated ("do not authenticate anything") |
+| Evals | PASS | 18 cases, runs live: 83% (15/18) with per-category table; honestly says it tests the heuristic |
+| Light/dark, 360px | PASS* | Both designed, not inverted; 360 hamburger nav works. See D3, D8 |
+| Accessibility (axe 2a/2aa/21aa/best-practice) | FAIL | 0 violations on all 12 pages, item page and open detail panel (light+dark, 1280+360, settled), EXCEPT `scrollable-region-focusable` at 360 on landing and /workspace/team (D3). Earlier dark "color-contrast" hits were mid-transition artefacts, not real |
+| research/COMPETITORS.md honesty | PASS | Spot-checked live pages today: Zapier $19.99 + "Approval requests", n8n "Human approval for tool calls", Lindy $29.99/$9,999.50/50 credits, Front $25/$65/$105 + $0.39. Complaints marked [not found], gaps stated. Not confirmed: n8n € prices (page is client-rendered, not found in static HTML) |
+| Simulated parts labelled | PASS | Team, billing, keys, notifications, 28-day history labelled sample/simulated on page, landing FAQ and settings |
+| Design review: no generic AI look | PASS | Own identity (dispatch-desk: dark green/amber/vermilion, Bricolage + Plex mono, custom icons, pipeline illustration, specific Northgate Studio sample data, no emoji icons, no lorem). Screenshots in docs/design-review/ (landing, overview, inbox, item, approvals, evals, analytics, 1280 + 360, light + dark) |
+
+## Defects (numbered). 1-3 block PASS
+- **D1 (High, functional):** onboarding "Empty desk" still loads the 6 sample messages (overview shows MESSAGES 6, inbox 6 cards, LS `flowpilot:v1` created). `src/app/workspace/page.tsx:23` skips loading for `empty`, but use-board (`src/lib/use-board.ts:~25`) seeds samples when the board is empty and nothing is stored. Fix: persist an explicit "seeded/empty chosen" flag (or write empty state to `flowpilot:v1` on finish) so a deliberate empty desk stays empty and shows the empty state.
+- **D2 (High, security/role):** Viewer (Tomás) can change Settings: approval policy (trust ladder to "Auto-approve confident"), AI mode, tone, switches, "Delete everything", and use Add messages; the change persists and is logged. Team page says "Roles control what each person can do", and only Save/Delete-all are disabled. Fix: disable all Settings controls and Add/import/delete/bulk actions for Viewer (and at least the trust ladder for Editor); show a "Viewer: read only" note.
+- **D3 (Medium, a11y, axe serious):** `scrollable-region-focusable` at 360 on landing (`.overflow-x-auto` compare table) and /workspace/team. Fix: add `tabIndex={0}`, `role="region"` and `aria-label` to those scroll wrappers.
+- **D4 (Low):** Item page/detail "Add" tag button wraps to "Ad / d" even at 1280 (`min-w` or `shrink-0 whitespace-nowrap`).
+- **D5 (Low):** Viewer login says "Tomás Ruiz" but the workspace shows "Tomasz Wieczorek" (team list, activity, settings). Make them one name.
+- **D6 (Low, copy):** Analytics card "Median-ish latency" says "mean per run": rename to "Mean latency". Item subtitle shows raw `support_request · support` / `sales_lead · lead`: use the human label.
+- **D7 (Low):** Print / save PDF keeps the interactive chrome (Copy share link, Print, Close, stage select, tag input, beige background). Add `@media print` to hide controls and use white background.
+- **D8 (Low, polish):** At small sizes (≤12px helper text) inter-word spacing collapses ("no card. Sample data" looks like "nocard. Sampledata") on landing and trace footnotes: check letter/word-spacing on the small sans text. At 360 the approvals trace rows truncate ("support…", "3 fiel…"): let them wrap.
+- **D9 (Low, onboarding):** Step 3 of the wizard still shows "MESSAGES 0 / queue is clear" behind it after a dataset was picked; datasets only load at Finish. Acceptable, but say "will load on finish".
+
+## Product notes (not blocking, for the next wave)
+- The item page has no Approve/Reject: approving needs a trip to /approvals. Add them to the item page and detail panel.
+- Demo heuristic scores a "dashboard down, whole team blocked, outage" ticket only Medium 55 with a generic template reply (classify evidence 40% low). Honest, but a headline demo ticket should trigger the urgent rules (High, escalate).
+- Settings says demo mode "replays pre-recorded runs" but Evals says it is the keyword heuristic: align wording.
+
+## Not verified
+BYOK streaming against a real provider (no key), live Slack/Discord/Teams delivery, n8n EUR prices, Firefox/Safari, real printing to PDF, screen-reader speech. Playwright e2e not re-run (live click-through done instead).
+
+Re-test after D1-D3: I will rerun the same checks and flip to PASS. Previous review (30 Nov, v3) is kept below.
+
+---
 # QA — flowpilot-ai (30 Nov 2026) — OVERALL: PASS (with 3 non-blocking fixes)
 
 Gates re-run: lint ✔, 16 unit tests ✔, `npm audit --omit=dev` 0 vulns. Build/e2e reported green by Developer (not re-run by me). Review is static + targeted checks; no manual browser pass of 360px/dark.
