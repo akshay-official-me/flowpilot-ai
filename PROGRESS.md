@@ -7,3 +7,4 @@ Decisions: localStorage not IndexedDB; URL/key never persisted; last stage = don
 Known: axe crashes Firefox page on this host (skipped there); Discord/Teams not tested live; rule edit = delete+re-add; BYOK untested live; WebKit impossible here.
 Deploy: npm run build && wrangler pages deploy out --project-name flowpilot-ai (npm ci --include=dev).
 Live Lighthouse mobile (1 Dec, feature release): perf 92-96, a11y 100, BP 96-100, SEO 100.
+Polish (1 Dec, 2nd): public/_headers (CSP connect-src https:, XFO DENY, nosniff, strict-origin-when-cross-origin); 'First 200 of N messages imported' notice; e2e 34 pass (chromium+firefox).

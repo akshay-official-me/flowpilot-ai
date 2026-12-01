@@ -269,3 +269,11 @@ test("sample dataset gallery applies stages and rules on an empty board", async 
   await page.getByRole("button", { name: /Load sales leads/ }).click();
   await expect(page.getByRole("region", { name: /Applied/ })).toContainText("Helena Voss"); // stages stay, board was not empty
 });
+
+test("import over the 200-message cap shows a visible 'First 200 of N' message", async ({ page }) => {
+  await fresh(page);
+  const rows = ["message"];
+  for (let i = 1; i <= 230; i++) rows.push(`"Hello, I would like a quote for project number ${i}, budget ${i}00 dollars."`);
+  await page.getByLabel(/Or import a file/).setInputFiles({ name: "many.csv", mimeType: "text/csv", buffer: Buffer.from(rows.join("\n")) });
+  await expect(page.getByText(/First 200 of 230 messages imported/)).toBeVisible();
+});

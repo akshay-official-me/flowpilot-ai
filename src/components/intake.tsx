@@ -22,7 +22,8 @@ export function Intake(p: Props) {
       const r = parseInbox(text);
       if (!r.messages.length) return p.onError("No message text found.");
       p.onImport(r.messages, source);
-      if (r.messages.length > 1 || r.format !== "text") p.onNote(`Detected ${r.format.toUpperCase()}: ${r.messages.length} message(s)${r.skipped ? `, ${r.skipped} skipped (limit 200)` : ""}.`);
+      if (r.skipped) p.onNote(`First ${r.messages.length} of ${r.messages.length + r.skipped} messages imported (limit ${r.messages.length}).`);
+      else if (r.messages.length > 1 || r.format !== "text") p.onNote(`Detected ${r.format.toUpperCase()}: ${r.messages.length} message(s).`);
       setText("");
     } catch (e) { p.onError((e as Error).message); }
   };
@@ -33,7 +34,7 @@ export function Intake(p: Props) {
       const r = parseInbox(await f.text(), f.name);
       if (!r.messages.length) return p.onError(`No messages found in ${f.name}.`);
       p.onImport(r.messages, source);
-      p.onNote(`Imported ${r.messages.length} message(s) from ${f.name} (${r.format.toUpperCase()})${r.skipped ? `; ${r.skipped} skipped (limit 200)` : ""}.`);
+      p.onNote(r.skipped ? `First ${r.messages.length} of ${r.messages.length + r.skipped} messages imported from ${f.name} (limit ${r.messages.length}).` : `Imported ${r.messages.length} message(s) from ${f.name} (${r.format.toUpperCase()}).`);
     } catch (e) { p.onError((e as Error).message); }
     if (fileRef.current) fileRef.current.value = "";
   };
