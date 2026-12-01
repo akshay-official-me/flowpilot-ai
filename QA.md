@@ -18,3 +18,18 @@ Gates re-run: lint ✔, 16 unit tests ✔, `npm audit --omit=dev` 0 vulns. Build
 3. Heuristic regex `down` matches "download"/"countdown" → false "high urgency"; use `\bdown\b` (same for `today`, `error` with word boundaries).
 
 Optional: no abort/cancel for in-flight BYOK analysis; add a CSP meta/_headers on Cloudflare Pages.
+
+## Live QA 2026-12-01 — https://flowpilot-ai-69w.pages.dev (demo mode)
+Method: real browser on the live site + headless Chromium at 360px (light and dark).
+| Feature | Result |
+|---|---|
+| Load sample inbox (6 messages) → board with priorities | PASS |
+| Card → detail panel (original, extracted fields, editable draft reply) | PASS |
+| Stage move via select (New → Qualified), column counts update | PASS |
+| Paste own message → Analyze (demo heuristics) → new card | PASS |
+| CSV download (flowpilot-export.csv, expected headers, row data) | PASS |
+| Webhook UI: invalid URL and http:// rejected with clear messages; https send fails gracefully ("Failed to fetch") for an unreachable host | PASS (successful delivery to a real webhook untested) |
+| 360px, light and dark: no horizontal overflow, also after loading the inbox | PASS |
+| Dark mode rendering | PASS |
+| Console errors | PASS (none besides the expected failed request to the fake webhook host) |
+Untested: BYOK path with a live key (no key available); automated contrast measurement for FlowPilot; real webhook receipt; Firefox/Safari; screen reader pass.

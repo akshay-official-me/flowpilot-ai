@@ -45,6 +45,7 @@ npm run lint && npm test && npm run build && npm run e2e
 Deploy the `out/` folder to any static host (e.g. `wrangler pages deploy out --project-name flowpilot-ai`).
 
 ## Honest notes
+- **BYOK path untested with a live key.** The own-key mode is covered by mocked-provider tests only; it has not been run against a real provider key.
 - Demo mode is pre-recorded for the six sample messages. Pasted text in demo mode uses a simple keyword heuristic, not AI, and is labelled as such.
 - Your API key lives only in tab memory and goes only to the provider you choose. Message text is sent to that provider in own-key mode.
 - Browsers hide responses from cross-origin webhooks, so "sent" means the request was dispatched; confirm delivery on the Slack/Zapier/n8n side. Requests use `text/plain` to avoid CORS preflight, which Slack and most automation hooks accept.
