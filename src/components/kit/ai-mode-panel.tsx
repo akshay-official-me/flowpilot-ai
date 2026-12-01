@@ -1,6 +1,7 @@
 "use client";
 import { useAISettings } from "@/lib/ai-settings";
 import { DEFAULT_MODELS, type Provider } from "@/lib/llm";
+import { IconLock } from "./icons";
 import { cn } from "@/lib/cn";
 
 const providers: { id: Provider; label: string }[] = [
@@ -12,7 +13,7 @@ const providers: { id: Provider; label: string }[] = [
 export function AIModePanel() {
   const s = useAISettings();
   return (
-    <section aria-labelledby="ai-mode-h" className="rounded-xl border border-border bg-card p-4">
+    <section aria-labelledby="ai-mode-h" className="rounded-xl border border-border bg-card p-4 rise">
       <h2 id="ai-mode-h" className="text-sm font-semibold">AI mode</h2>
       <div role="radiogroup" aria-label="AI mode" className="mt-2 grid grid-cols-2 gap-2">
         {([["demo", "Demo mode"], ["byok", "Use my own key"]] as const).map(([id, label]) => (
@@ -42,7 +43,7 @@ export function AIModePanel() {
           <input id="key" type="password" autoComplete="off" spellCheck={false} value={s.apiKey} onChange={(e) => s.setApiKey(e.target.value)}
             placeholder="Paste your API key" className="min-h-11 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm" />
           <p className="text-xs text-muted-foreground">
-            🔒 Your key stays in this browser tab&apos;s memory. It is never saved, logged or sent anywhere except directly to the provider you pick. Reloading clears it.
+            <IconLock className="mr-1 inline size-4 align-text-bottom" />Your key stays in this browser tab&apos;s memory. It is never saved, logged or sent anywhere except directly to the provider you pick. Reloading clears it.
           </p>
         </div>
       )}

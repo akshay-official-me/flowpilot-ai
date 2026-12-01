@@ -1,4 +1,5 @@
 "use client";
+import { IconAlert } from "@/components/kit/icons";
 import { useState } from "react";
 import { Badge, Button, Card, field } from "@/components/kit/ui";
 import { TraceView } from "@/components/trace-view";
@@ -60,7 +61,7 @@ export function Detail(p: Props) {
         <div>
           <label htmlFor="due" className="text-sm font-semibold">Due date (SLA)</label>
           <input id="due" type="datetime-local" value={toLocalInput(sel.dueAt)} onChange={(e) => p.onDue(fromLocalInput(e.target.value))} className={cn(field, "mt-1")} />
-          <p role="status" className={cn("mt-1 text-xs", over ? "font-medium text-red-700 dark:text-red-300" : "text-muted-foreground")}>{over ? "⚠ " : ""}{dueLabel(sel, stages, now)}</p>
+          <p role="status" className={cn("mt-1 text-xs", over ? "font-medium text-red-700 dark:text-red-300" : "text-muted-foreground")}>{over ? <IconAlert className="mr-1 inline size-4 align-text-bottom" /> : null}{dueLabel(sel, stages, now)}</p>
         </div>
         <div>
           <label htmlFor="assignee" className="text-sm font-semibold">Assignee</label>

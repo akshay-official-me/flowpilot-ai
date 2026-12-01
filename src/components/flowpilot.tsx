@@ -9,6 +9,8 @@ import { Detail } from "@/components/detail";
 import { HelpDialog } from "@/components/help-dialog";
 import { IntegrationsView } from "@/components/integrations-view";
 import { Intake } from "@/components/intake";
+import { IconBoard, IconChart, IconCheck, IconEval, IconPlug, IconRules } from "@/components/kit/icons";
+import { Hero } from "@/components/hero";
 import { AIModePanel } from "@/components/kit/ai-mode-panel";
 import { Button } from "@/components/kit/ui";
 import { cn } from "@/lib/cn";
@@ -24,6 +26,7 @@ import { SAMPLE_LEADS } from "@/lib/samples";
 import type { Delivery } from "@/lib/store";
 import { useBoard } from "@/lib/use-board";
 
+const VIEW_ICON = { board: IconBoard, analytics: IconChart, automation: IconRules, integrations: IconPlug, approvals: IconCheck, evals: IconEval } as const;
 const VIEWS = [["board", "Board"], ["analytics", "Analytics"], ["automation", "Automation"], ["integrations", "Integrations"], ["approvals", "Approvals"], ["evals", "Evals"]] as const;
 type View = (typeof VIEWS)[number][0];
 /** Sample timestamps are generated: hours since arrival, so SLA badges and analytics have something to show. */
@@ -183,21 +186,18 @@ export function FlowPilot() {
   useEffect(() => { const h = (e: KeyboardEvent) => key.current(e); window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h); }, []);
 
   return (
-    <div className="space-y-6">
-      <section>
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">An AI agent that triages your inbox for you</h1>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
-          Stop spending hours reading and sorting enquiries by hand. Paste or import leads and support emails; the AI agent classifies each one, extracts structured fields, scores priority and drafts a reply. Work them on a board with SLA timers, rules and analytics, then export to Notion or Airtable or push to Slack, Discord or Teams.
-        </p>
-        <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+    <div className="space-y-8">
+      <Hero>
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span>Saved in this browser only. No account, no server.</span>
-          <Button variant="ghost" onClick={() => setHelpOpen(true)} aria-keyshortcuts="?">Keyboard shortcuts (?)</Button>
+          <Button variant="ghost" className="-ml-3" onClick={() => setHelpOpen(true)} aria-keyshortcuts="?">Keyboard shortcuts (?)</Button>
           {confirmReset
             ? <><Button className="bg-red-700 text-white hover:bg-red-800" onClick={() => { b.reset(); setSelected(null); setChecked(new Set()); setFilters(NO_FILTERS); setConfirmReset(false); ok("Board and saved data cleared."); }}>Confirm: erase board</Button><Button variant="ghost" onClick={() => setConfirmReset(false)}>Cancel</Button></>
             : <Button variant="ghost" onClick={() => setConfirmReset(true)}>Reset saved board</Button>}
         </p>
-        {b.saveError && <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-300">{b.saveError}</p>}
-      </section>
+      </Hero>
+      {b.saveError && <p role="alert" className="mt-2 text-sm text-red-700 dark:text-red-300">{b.saveError}</p>}
+
 
       <div className="grid gap-6 lg:grid-cols-[22rem_1fr]">
         <div className="space-y-4">
@@ -206,10 +206,10 @@ export function FlowPilot() {
         </div>
 
         <div className="min-w-0 space-y-4">
-          <nav aria-label="Views" className="flex flex-wrap gap-2">
+          <nav aria-label="Views" className="flex flex-wrap gap-1 rounded-xl border border-border bg-card p-1">
             {VIEWS.map(([id, label], k) => (
               <button key={id} onClick={() => setView(id)} aria-current={view === id ? "page" : undefined} aria-keyshortcuts={String(k + 1)}
-                className={cn("min-h-11 rounded-lg border px-4 text-sm", view === id ? "border-primary bg-primary/10 font-semibold" : "border-border hover:bg-muted")}>{label}{id === "approvals" && pendingItems(items).length > 0 ? ` (${pendingItems(items).length})` : ""}</button>
+                className={cn("inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm", view === id ? "bg-primary font-semibold text-primary-foreground" : "text-foreground/80 hover:bg-muted hover:text-foreground")}>{(() => { const I = VIEW_ICON[id]; return <I className="size-4" />; })()}{label}{id === "approvals" && pendingItems(items).length > 0 ? ` (${pendingItems(items).length})` : ""}</button>
             ))}
           </nav>
           <div aria-live="polite">

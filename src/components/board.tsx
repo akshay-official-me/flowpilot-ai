@@ -4,6 +4,7 @@ import { Button, Card, field, prioClass } from "@/components/kit/ui";
 import { cn } from "@/lib/cn";
 import { priorityLabel, type Item, type StageDef } from "@/lib/flow";
 import { dueLabel, hasFilters, isOverdue, NO_FILTERS, type Filters, type SortKey } from "@/lib/pipeline";
+import { IconAlert, IconInbox } from "@/components/kit/icons";
 import { EXPORTS, type ExportFormat } from "@/lib/exporters";
 
 type Props = {
@@ -23,7 +24,13 @@ export function BoardView(p: Props) {
   const toggle = (id: string) => { const n = new Set(checked); if (n.has(id)) n.delete(id); else n.add(id); setChecked(n); setConfirmDel(false); };
   const n = checked.size;
 
-  if (!p.total) return <Card className="py-16 text-center text-muted-foreground">No messages yet. Load the sample inbox, pick a dataset, import a file or paste your own.</Card>;
+  if (!p.total) return (
+    <Card className="flex flex-col items-center gap-3 py-14 text-center" data-testid="board-empty">
+      <span className="grid size-14 place-items-center rounded-full border border-dashed border-border text-muted-foreground"><IconInbox className="size-7" /></span>
+      <p className="font-display text-lg font-semibold">Your desk is clear</p>
+      <p className="max-w-sm text-sm text-muted-foreground">No messages yet. Load the sample inbox, pick a dataset, import a file or paste your own. Each message gets a category, fields, a priority score and a draft reply.</p>
+    </Card>
+  );
   return (
     <div className="space-y-3">
       <div role="search" aria-label="Search and filter" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
@@ -105,14 +112,17 @@ export function BoardView(p: Props) {
       )}
 
       {!visible.length ? (
-        <Card className="py-10 text-center text-muted-foreground">No items match these filters.</Card>
+        <Card className="flex flex-col items-center gap-3 py-12 text-center" data-testid="board-empty">
+          <span className="grid size-14 place-items-center rounded-full border border-dashed border-border text-muted-foreground"><IconInbox className="size-7" /></span>
+          <p className="font-display text-lg font-semibold">No match</p><p className="text-sm text-muted-foreground">No items match these filters. Clear a filter to see the board again.</p>
+        </Card>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-4" aria-label="Pipeline board">
           {stages.map((st) => {
             const col = visible.filter((i) => i.stage === st.id);
             return (
-              <section key={st.id} aria-labelledby={`col-${st.id}`} className="rounded-xl bg-muted/50 p-2">
-                <h2 id={`col-${st.id}`} className="px-2 py-1 text-sm font-semibold">{st.label} <span className="font-normal text-muted-foreground">({col.length})</span></h2>
+              <section key={st.id} aria-labelledby={`col-${st.id}`} className="rounded-xl border border-dashed border-border bg-muted/40 p-2">
+                <h2 id={`col-${st.id}`} className="px-2 py-1 font-mono text-xs font-medium uppercase tracking-[0.12em]">{st.label} <span className="text-muted-foreground">{String(col.length).padStart(2, "0")}</span></h2>
                 <ul className="space-y-2">
                   {col.map((i) => {
                     const over = isOverdue(i, stages, now);
@@ -122,8 +132,8 @@ export function BoardView(p: Props) {
                         <label className="flex min-w-11 items-center justify-center">
                           <input type="checkbox" className="size-5" checked={checked.has(i.lead.id)} onChange={() => toggle(i.lead.id)} aria-label={`Select ${nm}`} />
                         </label>
-                        <button onClick={() => p.onSelect(i.lead.id)} aria-pressed={p.selected === i.lead.id} data-card={i.lead.id}
-                          className={cn("min-h-11 w-full min-w-0 rounded-lg border bg-card p-3 text-left text-sm shadow-sm hover:border-primary", p.selected === i.lead.id ? "border-primary ring-2 ring-ring/40" : "border-border")}>
+                        <button onClick={() => p.onSelect(i.lead.id)} aria-pressed={p.selected === i.lead.id} data-card={i.lead.id} style={{ ["--ticket" as string]: i.score >= 70 ? "var(--signal)" : i.score >= 40 ? "#d9a21b" : "var(--border)" }}
+                          className={cn("min-h-11 w-full min-w-0 rounded-lg border bg-card p-3 ticket text-left text-sm hover:border-foreground/40", p.selected === i.lead.id ? "border-primary ring-2 ring-ring/40" : "border-border")}>
                           <span className="flex items-center justify-between gap-2">
                             <span className="truncate font-medium">{nm}</span>
                             <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold", prioClass(i.score))}>{priorityLabel(i.score)} · {i.score}</span>
@@ -131,7 +141,7 @@ export function BoardView(p: Props) {
                           <span className="mt-1 block text-xs text-muted-foreground">{i.analysis.category.replace("_", " ")}{i.analysis.fields.company ? ` · ${i.analysis.fields.company}` : ""}</span>
                           <span className="mt-1 line-clamp-2 block text-xs">{i.analysis.summary}</span>
                           <span className="mt-2 flex flex-wrap items-center gap-1">
-                            <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", over ? "bg-red-500/15 text-red-700 dark:text-red-300" : "bg-muted text-muted-foreground")}>{over ? "⚠ " : ""}{dueLabel(i, stages, now)}</span>
+                            <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", over ? "bg-red-500/15 text-red-700 dark:text-red-300" : "bg-muted text-muted-foreground")}>{over ? <IconAlert className="mr-1 inline size-3.5 align-text-bottom" /> : null}{dueLabel(i, stages, now)}</span>
                             {i.tags.map((t) => <span key={t} className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">#{t}</span>)}
                             {i.assignee && <span className="text-xs text-muted-foreground">→ {i.assignee}</span>}
                           </span>

@@ -1,29 +1,35 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* FlowPilot identity: "dispatch desk". Warm paper and ink in light; a green-black control room with amber signal in dark.
+   The two themes are drawn separately (not inverted): dark lifts surfaces with a green cast and moves the signal colour from vermilion to amber. */
 :root {
-  --background: #fafafa;
-  --foreground: #14161a;
-  --muted: #eef0f3;
-  --muted-foreground: #5b6270;
-  --card: #ffffff;
-  --border: #e2e5ea;
-  --primary: #4f46e5;
-  --primary-foreground: #ffffff;
-  --accent: #0d9488;
-  --ring: #6366f1;
+  --background: #f3efe6;
+  --foreground: #1d1c18;
+  --muted: #e8e3d6;
+  --muted-foreground: #5d5848;
+  --card: #fbf9f3;
+  --border: #d6cfbd;
+  --primary: #17352f;
+  --primary-foreground: #f6f2e7;
+  --accent: #b83c12;
+  --ring: #b83c12;
+  --signal: #d4481a;
+  --grid: rgb(29 28 24 / 0.07);
 }
 .dark {
-  --background: #0b0d11;
-  --foreground: #eceef2;
-  --muted: #171a21;
-  --muted-foreground: #9aa2b1;
-  --card: #12151b;
-  --border: #252a33;
-  --primary: #818cf8;
-  --primary-foreground: #0b0d11;
-  --accent: #2dd4bf;
-  --ring: #818cf8;
+  --background: #0c1210;
+  --foreground: #e7eee8;
+  --muted: #17211d;
+  --muted-foreground: #9db0a5;
+  --card: #111a17;
+  --border: #243630;
+  --primary: #f1a63a;
+  --primary-foreground: #1a1204;
+  --accent: #58d3a1;
+  --ring: #f1a63a;
+  --signal: #f1a63a;
+  --grid: rgb(231 238 232 / 0.06);
 }
 
 @theme inline {
@@ -37,11 +43,32 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-accent: var(--accent);
   --color-ring: var(--ring);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-signal: var(--signal);
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-code), ui-monospace, monospace;
+  /* Tighter, more engineered corners than the default scale. */
+  --radius-md: 4px; --radius-lg: 6px; --radius-xl: 8px; --radius-2xl: 12px;
 }
 
-body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); }
+body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 15px; font-feature-settings: "ss01", "cv11"; }
+h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.015em; }
 :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
-mark.cite { background: color-mix(in oklab, var(--accent) 30%, transparent); color: inherit; border-radius: 2px; padding: 0 2px; }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+::selection { background: color-mix(in oklab, var(--signal) 30%, transparent); }
+mark.cite { background: color-mix(in oklab, var(--accent) 28%, transparent); color: inherit; border-radius: 2px; padding: 0 2px; }
+
+/* Surfaces */
+.paper-grid { background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 28px 28px; }
+.ticket { position: relative; }
+.ticket::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; border-radius: 6px 0 0 6px; background: var(--ticket, var(--border)); }
+
+/* Motion: 150-250ms, transform/opacity only. */
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes flow { to { stroke-dashoffset: -24; } }
+@keyframes pulse-ring { 0% { transform: scale(.85); opacity: .7; } 100% { transform: scale(1.6); opacity: 0; } }
+.rise { animation: rise 220ms cubic-bezier(.2,.7,.2,1) both; }
+.flow-line { stroke-dasharray: 4 8; animation: flow 1.2s linear infinite; }
+.pulse-ring { transform-origin: center; transform-box: fill-box; animation: pulse-ring 2.2s ease-out infinite; }
+button, a, summary, select, input, textarea { transition: background-color 150ms, transform 150ms; }
+button:active:not(:disabled) { transform: translateY(1px); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
