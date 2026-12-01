@@ -1,5 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ApprovalsView } from "@/components/approvals-view";
+import { EvalsView } from "@/components/evals-view";
 import { AnalyticsView } from "@/components/analytics-view";
 import { AutomationView } from "@/components/automation-view";
 import { BoardView } from "@/components/board";
@@ -16,13 +18,13 @@ import { downloadText, EXPORTS, renderExport, type ExportFormat } from "@/lib/ex
 import { analyzeWithAI, ANALYSIS_SCHEMA, scorePriority, sendWebhook, validateWebhookUrl, type Item, type Lead, type WebhookFormat } from "@/lib/flow";
 import type { Imported } from "@/lib/inbox";
 import { useAISettings } from "@/lib/ai-settings";
-import { addTag, allTags, applyRules, applyStageEdit, assign, filterItems, logActivity, makeItem, moveItem, NO_FILTERS, recalcDue, removeTag, setDue, sortItems, type Filters, type Rule, type SortKey, type StageDraft, type Sla } from "@/lib/pipeline";
+import { addTag, allTags, applyRules, applyStageEdit, approveItem, assign, draftChanged, filterItems, logActivity, makeItem, moveItem, NO_FILTERS, pendingItems, recalcDue, rejectItem, releasable, removeTag, reopenItem, setDue, sortItems, type Filters, type Rule, type SortKey, type StageDraft, type Sla } from "@/lib/pipeline";
 import { aiReply, templateReply, type Tone } from "@/lib/reply";
 import { SAMPLE_LEADS } from "@/lib/samples";
 import type { Delivery } from "@/lib/store";
 import { useBoard } from "@/lib/use-board";
 
-const VIEWS = [["board", "Board"], ["analytics", "Analytics"], ["automation", "Automation"], ["integrations", "Integrations"]] as const;
+const VIEWS = [["board", "Board"], ["analytics", "Analytics"], ["automation", "Automation"], ["integrations", "Integrations"], ["approvals", "Approvals"], ["evals", "Evals"]] as const;
 type View = (typeof VIEWS)[number][0];
 /** Sample timestamps are generated: hours since arrival, so SLA badges and analytics have something to show. */
 const SEED_AGES = [2, 9, 6, 30, 50, 100, 14, 75];
@@ -99,23 +101,29 @@ export function FlowPilot() {
     setBusyReply(true);
     try {
       const text = ai.config ? await aiReply(ai.config, sel, tone) : templateReply(sel, tone);
-      b.mutate([sel.lead.id], (i, t) => logActivity({ ...i, analysis: { ...i.analysis, reply: text } }, t, `Draft reply generated (${tone}, ${ai.config ? "AI" : "template"})`));
+      b.mutate([sel.lead.id], (i, t) => logActivity(draftChanged({ ...i, analysis: { ...i.analysis, reply: text } }, t), t, `Draft reply generated (${tone}, ${ai.config ? "AI" : "template"})`));
     } catch (e) { err((e as Error).message); }
     setBusyReply(false);
   };
+  const selection = checked.size ? items.filter((i) => checked.has(i.lead.id)) : items;
+  /** Human-in-the-loop: only approved items can leave the app. */
+  const scope = releasable(selection);
+  const held = selection.length - scope.length;
+  const scopeLabel = `${checked.size ? "selected" : "all"} approved item(s) (${scope.length})`;
   const exportItems = (fmt: ExportFormat, list: Item[]) => {
-    if (!list.length) return;
+    const out = releasable(list);
+    if (!out.length) return err(list.length ? "Nothing exported: no approved items in that selection. Approve them in the Approvals tab first." : "Nothing to export.");
     const e = EXPORTS[fmt];
-    downloadText(e.file, e.mime, renderExport(fmt, list, stages));
+    downloadText(e.file, e.mime, renderExport(fmt, out, stages));
+    if (out.length < list.length) ok(`Exported ${out.length} approved item(s); ${list.length - out.length} held back awaiting approval.`);
   };
-  const scope = checked.size ? items.filter((i) => checked.has(i.lead.id)) : items;
-  const scopeLabel = checked.size ? `${scope.length} selected item(s)` : `all ${scope.length} item(s)`;
 
   // ---------- webhooks ----------
   const deliver = async (url: string, fmt: WebhookFormat, list: Item[], retryId?: string) => {
     let host: string;
     try { host = validateWebhookUrl(url).host; } catch (e) { return err((e as Error).message); }
-    if (!list.length) return err("Nothing to send: those items are no longer on the board.");
+    list = releasable(list);
+    if (!list.length) return err("Nothing sent: no approved items. Approve them in the Approvals tab first.");
     setSending(true); setMsg(null);
     const prev = b.deliveries.find((d) => d.id === retryId);
     let entry: Delivery;
@@ -164,7 +172,7 @@ export function FlowPilot() {
       case "?": e.preventDefault(); setHelpOpen(true); break;
       case "/": setView("board"); focusLater("q"); break;
       case "n": focusLater("txt"); break;
-      case "1": case "2": case "3": case "4": setView(VIEWS[Number(e.key) - 1][0]); break;
+      case "1": case "2": case "3": case "4": case "5": case "6": setView(VIEWS[Number(e.key) - 1][0]); break;
       case "j": case "k": { if (!flat.length) break; const n = flat[Math.min(flat.length - 1, Math.max(0, idx + (e.key === "j" ? 1 : -1)))]; setSelected(n.lead.id); setView("board"); setTimeout(() => document.querySelector(`[data-card="${n.lead.id}"]`)?.scrollIntoView({ block: "nearest" }), 0); break; }
       case "[": case "]": { if (!sel) break; const si = stages.findIndex((s) => s.id === sel.stage) + (e.key === "]" ? 1 : -1); if (stages[si]) move([sel.lead.id], stages[si].id); break; }
       case "x": if (sel) { const n = new Set(checked); if (n.has(sel.lead.id)) n.delete(sel.lead.id); else n.add(sel.lead.id); setChecked(n); } break;
@@ -201,7 +209,7 @@ export function FlowPilot() {
           <nav aria-label="Views" className="flex flex-wrap gap-2">
             {VIEWS.map(([id, label], k) => (
               <button key={id} onClick={() => setView(id)} aria-current={view === id ? "page" : undefined} aria-keyshortcuts={String(k + 1)}
-                className={cn("min-h-11 rounded-lg border px-4 text-sm", view === id ? "border-primary bg-primary/10 font-semibold" : "border-border hover:bg-muted")}>{label}</button>
+                className={cn("min-h-11 rounded-lg border px-4 text-sm", view === id ? "border-primary bg-primary/10 font-semibold" : "border-border hover:bg-muted")}>{label}{id === "approvals" && pendingItems(items).length > 0 ? ` (${pendingItems(items).length})` : ""}</button>
             ))}
           </nav>
           <div aria-live="polite">
@@ -218,17 +226,19 @@ export function FlowPilot() {
               {sel && (
                 <Detail item={sel} stages={stages} now={now} aiOn={!!ai.config} busyReply={busyReply} onClose={() => setSelected(null)}
                   onMove={(s) => move([sel.lead.id], s)} onGenerate={(t) => void generate(t)}
-                  onReply={(r) => b.mutate([sel.lead.id], (i) => ({ ...i, analysis: { ...i.analysis, reply: r } }))}
+                  onReply={(r) => b.mutate([sel.lead.id], (i, t) => draftChanged({ ...i, analysis: { ...i.analysis, reply: r } }, t))}
                   onCopied={() => b.mutate([sel.lead.id], (i, t) => logActivity(i, t, "Reply copied to clipboard"))}
                   onDue={(d) => b.mutate([sel.lead.id], (i, t) => setDue(i, d, t))} onAssign={(a) => b.mutate([sel.lead.id], (i, t) => assign(i, a, t))}
                   onAddTag={(t) => b.mutate([sel.lead.id], (i, tm) => addTag(i, t, tm))} onRemoveTag={(t) => b.mutate([sel.lead.id], (i, tm) => removeTag(i, t, tm))} />
               )}
             </>
           )}
+          {view === "approvals" && <ApprovalsView items={items} onApprove={(id, r) => { b.mutate([id], (i, t) => approveItem(i, t, r)); ok(r ? "Approved with your edit." : "Approved."); }} onReject={(id, why) => { b.mutate([id], (i, t) => rejectItem(i, t, why)); ok("Rejected. It stays in the audit log and will not be exported or sent."); }} onReopen={(id) => b.mutate([id], (i, t) => reopenItem(i, t))} onOpen={(id) => { setSelected(id); setView("board"); }} />}
+          {view === "evals" && <EvalsView config={ai.config} />}
           {view === "analytics" && <AnalyticsView items={items} stages={stages} now={now} />}
           {view === "automation" && <AutomationView key={stages.map((s) => s.id + s.label).join("|")} stages={stages} rules={b.rules} sla={b.sla} itemCount={items.length} onStages={saveStages} onRules={(r: Rule[]) => b.setRules(r)} onSla={setSla} onRecalc={recalc} onRunRules={runRules} />}
           {view === "integrations" && (
-            <IntegrationsView scope={scope} scopeLabel={scopeLabel} hook={hook} setHook={setHook} fmt={b.hookFormat} setFmt={(f) => b.patch((s) => ({ ...s, hookFormat: f }))}
+            <IntegrationsView scope={scope} scopeLabel={scopeLabel} held={held} hook={hook} setHook={setHook} fmt={b.hookFormat} setFmt={(f) => b.patch((s) => ({ ...s, hookFormat: f }))}
               deliveries={b.deliveries} sending={sending} onExport={(f) => exportItems(f, scope)} onSend={() => void deliver(hook, b.hookFormat, scope)} onRetry={retry}
               onClearLog={() => b.patch((s) => ({ ...s, deliveries: [] }))} />
           )}

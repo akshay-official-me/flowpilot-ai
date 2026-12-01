@@ -6,7 +6,7 @@ import { EXPORTS, type ExportFormat } from "@/lib/exporters";
 import type { Delivery } from "@/lib/store";
 
 type Props = {
-  scope: Item[]; scopeLabel: string; hook: string; setHook: (s: string) => void; fmt: WebhookFormat; setFmt: (f: WebhookFormat) => void;
+  scope: Item[]; scopeLabel: string; held: number; hook: string; setHook: (s: string) => void; fmt: WebhookFormat; setFmt: (f: WebhookFormat) => void;
   deliveries: Delivery[]; sending: boolean; onExport: (f: ExportFormat) => void; onSend: () => void; onRetry: (id: string) => void; onClearLog: () => void;
 };
 const ORDER: ExportFormat[] = ["csv", "json", "notion", "airtable"];
@@ -17,6 +17,7 @@ export function IntegrationsView(p: Props) {
     <div className="grid gap-4 lg:grid-cols-2">
       <Card className="space-y-3">
         <h2 className="text-sm font-semibold">Export</h2>
+        {p.held > 0 && <p role="status" data-testid="held-note" className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-xs">{p.held} item(s) are held back: only human-approved items can be exported or sent. Approve them in the Approvals tab.</p>}
         <p className="text-xs text-muted-foreground">Exporting {p.scopeLabel}. Select cards on the board to export only those.</p>
         <div className="grid gap-2">
           {ORDER.map((k) => <Button key={k} variant="outline" onClick={() => p.onExport(k)} disabled={!p.scope.length}>{EXPORTS[k].label}</Button>)}

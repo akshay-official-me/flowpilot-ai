@@ -1,7 +1,8 @@
 // Persistence: the whole board lives in localStorage (this browser only). API keys are never stored.
-import { DEFAULT_STAGES, parseAnalysis, scorePriority, type Item, type StageDef, type WebhookFormat } from "./flow";
-import { DEFAULT_RULES, DEFAULT_SLA, MAX_ACTIVITY, validateStages, type Rule, type Sla } from "./pipeline";
+import { DEFAULT_STAGES, parseAnalysis, scorePriority, type AuditAction, type Item, type StageDef, type WebhookFormat } from "./flow";
+import { DEFAULT_RULES, DEFAULT_SLA, MAX_ACTIVITY, MAX_AUDIT, validateStages, type Rule, type Sla } from "./pipeline";
 
+const AUDIT_ACTIONS: string[] = ["approved", "edited", "rejected", "reopened", "draft-changed"];
 export const STORAGE_KEY = "flowpilot:v1";
 export type Delivery = { id: string; at: number; host: string; format: WebhookFormat; itemIds: string[]; status: "sent" | "failed"; attempts: number; error?: string };
 export type Persisted = { v: 1; items: Item[]; stages: StageDef[]; rules: Rule[]; sla: Sla; deliveries: Delivery[]; hookFormat: WebhookFormat };
@@ -37,6 +38,8 @@ export function deserialize(raw: string | null): Persisted | null {
       dueAt: typeof o.dueAt === "number" ? o.dueAt : null,
       tags: Array.isArray(o.tags) ? o.tags.filter((t): t is string => typeof t === "string").map((t) => t.slice(0, 24)).slice(0, 10) : [],
       assignee: typeof o.assignee === "string" ? o.assignee.slice(0, 40) : null,
+      approval: o.approval === "approved" || o.approval === "rejected" ? o.approval : "pending",
+      audit: (Array.isArray(o.audit) ? o.audit : []).map((a) => rec(a)).filter((a) => AUDIT_ACTIONS.includes(a.action as string)).map((a) => ({ at: num(a.at, 0), action: a.action as AuditAction, ...(typeof a.note === "string" ? { note: a.note.slice(0, 200) } : {}), ...(typeof a.before === "string" ? { before: a.before.slice(0, 2000) } : {}), ...(typeof a.after === "string" ? { after: a.after.slice(0, 2000) } : {}) })).slice(-MAX_AUDIT),
       activity: (Array.isArray(o.activity) ? o.activity : []).map((a) => ({ at: num(rec(a).at, 0), text: sstr(rec(a).text, 200) })).filter((a) => a.text).slice(-MAX_ACTIVITY),
     });
   }

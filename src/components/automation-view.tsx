@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Button, Card, field } from "@/components/kit/ui";
 import type { StageDef } from "@/lib/flow";
-import { describeRule, OPS_FOR, OP_LABEL, RULE_FIELDS, validateRule, type Rule, type RuleField, type Sla, type StageDraft } from "@/lib/pipeline";
+import { describeRule, OPS_FOR, OP_LABEL, RULE_FIELDS, updateRule, validateRule, type Rule, type RuleField, type Sla, type StageDraft } from "@/lib/pipeline";
 
 const ENUM: Partial<Record<RuleField, string[]>> = { category: ["sales_lead", "support_request", "partnership", "spam", "other"], urgency: ["low", "medium", "high"], sentiment: ["negative", "neutral", "positive"] };
 type Props = {
@@ -15,6 +15,7 @@ export function AutomationView(p: Props) {
   const [stageErr, setStageErr] = useState<string | null>(null);
   const blank = (): Rule => ({ id: "", name: "", enabled: true, field: "text", op: "contains", value: "", action: "tag", target: "" });
   const [nr, setNr] = useState<Rule>(blank());
+  const [editing, setEditing] = useState<string | null>(null);
   const [ruleErr, setRuleErr] = useState<string | null>(null);
   const [sla, setSla] = useState({ high: String(p.sla.high), medium: String(p.sla.medium), low: String(p.sla.low) });
   const [slaErr, setSlaErr] = useState<string | null>(null);
@@ -23,10 +24,15 @@ export function AutomationView(p: Props) {
   const move = (i: number, d: number) => { const n = [...draft]; const j = i + d; if (j < 0 || j >= n.length) return; [n[i], n[j]] = [n[j], n[i]]; setDraft(n); };
   const saveStages = () => setStageErr(p.onStages(draft));
   const addRule = () => {
-    const r = { ...nr, id: `r${Date.now().toString(36)}`, target: nr.action === "stage" && !nr.target ? p.stages[0].id : nr.target };
+    const r = { ...nr, id: editing ?? `r${Date.now().toString(36)}`, target: nr.action === "stage" && !nr.target ? p.stages[0].id : nr.target };
     const e = validateRule(r, p.stages);
     setRuleErr(e);
-    if (!e) { p.onRules([...p.rules, r]); setNr(blank()); }
+    if (e) return;
+    p.onRules(editing ? updateRule(p.rules, editing, r) : [...p.rules, r]);
+    setNr(blank()); setEditing(null);
+  };
+  const startEdit = (r: Rule) => { setNr({ ...r }); setEditing(r.id); setRuleErr(null); setTimeout(() => document.getElementById("r-name")?.focus(), 0); };
+  const cancelEdit = () => { setNr(blank()); setEditing(null); setRuleErr(null);
   };
   const setField = (f: RuleField) => setNr({ ...nr, field: f, op: OPS_FOR[f][0], value: ENUM[f]?.[0] ?? "" });
   const saveSla = () => {
@@ -81,13 +87,14 @@ export function AutomationView(p: Props) {
             <li key={r.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-border p-2 text-sm">
               <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="size-5" checked={r.enabled} onChange={(e) => p.onRules(p.rules.map((x) => (x.id === r.id ? { ...x, enabled: e.target.checked } : x)))} aria-label={`Enable rule ${r.name}`} /></label>
               <span className="min-w-0 flex-1"><strong>{r.name}</strong><br /><span className="text-xs text-muted-foreground">{describeRule({ ...r, target: r.action === "stage" ? p.stages.find((s) => s.id === r.target)?.label ?? r.target : r.target })}</span></span>
-              <Button variant="ghost" aria-label={`Delete rule ${r.name}`} onClick={() => p.onRules(p.rules.filter((x) => x.id !== r.id))}>Delete</Button>
+              <Button variant="ghost" aria-label={`Edit rule ${r.name}`} onClick={() => startEdit(r)}>Edit</Button>
+              <Button variant="ghost" aria-label={`Delete rule ${r.name}`} onClick={() => { if (editing === r.id) cancelEdit(); p.onRules(p.rules.filter((x) => x.id !== r.id)); }}>Delete</Button>
             </li>
           ))}
           {!p.rules.length && <li className="text-sm text-muted-foreground">No rules yet.</li>}
         </ul>
         <fieldset className="grid gap-2 rounded-lg border border-border p-3 sm:grid-cols-2 lg:grid-cols-6">
-          <legend className="px-1 text-xs font-semibold">Add a rule</legend>
+          <legend className="px-1 text-xs font-semibold">{editing ? `Editing “${p.rules.find((x) => x.id === editing)?.name ?? "rule"}” (changes keep its position and on/off state)` : "Add a rule"}</legend>
           <div><label htmlFor="r-name" className="sr-only">Rule name</label><input id="r-name" value={nr.name} onChange={(e) => setNr({ ...nr, name: e.target.value })} placeholder="Rule name" maxLength={60} className={field} /></div>
           <div><label htmlFor="r-field" className="sr-only">If field</label><select id="r-field" value={nr.field} onChange={(e) => setField(e.target.value as RuleField)} className={field}>{(Object.keys(RULE_FIELDS) as RuleField[]).map((k) => <option key={k} value={k}>If {RULE_FIELDS[k].toLowerCase()}</option>)}</select></div>
           <div><label htmlFor="r-op" className="sr-only">Comparison</label><select id="r-op" value={nr.op} onChange={(e) => setNr({ ...nr, op: e.target.value as Rule["op"] })} className={field}>{OPS_FOR[nr.field].map((o) => <option key={o} value={o}>{OP_LABEL[o]}</option>)}</select></div>
@@ -98,7 +105,7 @@ export function AutomationView(p: Props) {
           <div><label htmlFor="r-target" className="sr-only">Target</label>
             {nr.action === "stage" ? <select id="r-target" value={nr.target || p.stages[0].id} onChange={(e) => setNr({ ...nr, target: e.target.value })} className={field}>{p.stages.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select>
               : <input id="r-target" value={nr.target} onChange={(e) => setNr({ ...nr, target: e.target.value })} placeholder={nr.action === "tag" ? "tag name" : "person or team"} maxLength={40} className={field} />}</div>
-          <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-6"><Button onClick={addRule}>Add rule</Button>
+          <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-6"><Button onClick={addRule}>{editing ? "Save changes" : "Add rule"}</Button>{editing && <Button variant="outline" onClick={cancelEdit}>Cancel edit</Button>}
             <Button variant="outline" onClick={p.onRunRules} disabled={!p.itemCount || !p.rules.length}>Run rules on all items now</Button>
             <p role={ruleErr ? "alert" : "status"} className="text-xs text-red-700 dark:text-red-300">{ruleErr}</p></div>
         </fieldset>

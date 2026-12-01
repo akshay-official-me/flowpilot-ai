@@ -1,7 +1,14 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { writeFileSync } from "node:fs";
+
+const approveAll = async (page: Page) => {
+  await page.getByRole("navigation", { name: "Views" }).getByRole("button", { name: "Approvals" }).click();
+  const btn = page.getByRole("button", { name: "Approve", exact: true });
+  while (await btn.count()) await btn.first().click();
+  await expect(page.getByTestId("queue-empty")).toBeVisible();
+};
 
 test("home loads, theme toggles, BYOK panel shows privacy note", async ({ page }) => {
   await page.goto("/");
@@ -21,6 +28,7 @@ test("demo flow: load samples, move a card, export CSV, webhook validation", asy
   await expect(page.getByRole("region", { name: "Maria Keller" })).toContainText("$12,000");
   await page.getByLabel("Move to stage").selectOption("qualified");
   await expect(page.getByRole("region", { name: /Qualified/ })).toContainText("Maria Keller");
+  await approveAll(page);
   await page.getByRole("navigation", { name: "Views" }).getByRole("button", { name: "Integrations" }).click();
   const dl = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download CSV" }).click();
@@ -44,6 +52,7 @@ test("webhook delivery to a real local echo server (no-cors text/plain POST)", a
     await page.goto("/");
     await page.getByRole("button", { name: /load sample inbox/i }).click();
     await expect(page.getByLabel("Pipeline board").getByText("Maria Keller")).toBeVisible();
+    await approveAll(page);
     await page.getByRole("navigation", { name: "Views" }).getByRole("button", { name: "Integrations" }).click();
     await page.getByLabel(/Webhook URL/).fill(`http://127.0.0.1:${port}/hook`);
     for (const fmt of ["slack", "generic"]) {

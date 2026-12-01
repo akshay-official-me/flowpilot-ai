@@ -8,6 +8,13 @@ const samples = async (page: Page) => { await page.getByRole("button", { name: /
 const card = (page: Page, name: string) => page.getByLabel("Pipeline board").getByRole("button", { name: new RegExp(name) });
 const fresh = async (page: Page) => { await page.goto("/"); await page.evaluate(() => localStorage.clear()); await page.reload(); };
 
+const approveAll = async (page: Page) => {
+  await page.getByRole("navigation", { name: "Views" }).getByRole("button", { name: "Approvals" }).click();
+  const btn = page.getByRole("button", { name: "Approve", exact: true });
+  while (await btn.count()) await btn.first().click();
+  await expect(page.getByTestId("queue-empty")).toBeVisible();
+};
+
 test("board persists across reloads and can be reset", async ({ page }) => {
   await fresh(page);
   await samples(page);
@@ -68,6 +75,8 @@ test("search, filters, sort and bulk actions", async ({ page }) => {
   await page.getByLabel("Filter by tag").selectOption("batch");
   await expect(page.getByRole("status").filter({ hasText: "Showing 2 of 6" })).toBeVisible();
   await page.getByRole("button", { name: "Clear filters" }).click();
+  await approveAll(page);
+  await view(page, "Board");
   const dl = page.waitForEvent("download");
   await page.getByLabel("Export format for selected").selectOption("json");
   await page.getByRole("button", { name: "Export selected" }).click();
@@ -157,6 +166,7 @@ test("reply tone drafts and copy", async ({ page, context, browserName }) => {
 test("exports for Notion and Airtable", async ({ page }) => {
   await fresh(page);
   await samples(page);
+  await approveAll(page);
   await view(page, "Integrations");
   let dl = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download for Notion (CSV)" }).click();
@@ -185,6 +195,7 @@ test("webhook delivery log: Discord JSON payload, failure, retry", async ({ page
   try {
     await fresh(page);
     await samples(page);
+    await approveAll(page);
     await view(page, "Integrations");
     await page.getByLabel(/Webhook URL/).fill(`http://127.0.0.1:${port}/api/webhooks/1/x`);
     await page.getByLabel("Payload format").selectOption("discord");
@@ -208,6 +219,7 @@ test("webhook delivery log: Discord JSON payload, failure, retry", async ({ page
     await expect(page.getByRole("alert").filter({ hasText: "Enter that endpoint" })).toBeVisible();
     // the URL is not persisted
     await page.reload();
+    await approveAll(page);
     await view(page, "Integrations");
     await expect(page.getByLabel(/Webhook URL/)).toHaveValue("");
     await expect(page.getByRole("table", { name: "Webhook delivery log" })).toContainText("127.0.0.1:" + port);
@@ -222,6 +234,7 @@ test("teams and generic templates send valid JSON", async ({ page }) => {
   try {
     await fresh(page);
     await samples(page);
+    await approveAll(page);
     await view(page, "Integrations");
     await page.getByLabel(/Webhook URL/).fill(`http://127.0.0.1:${port}/h`);
     await page.getByLabel("Payload format").selectOption("teams");

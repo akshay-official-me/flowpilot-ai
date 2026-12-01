@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Badge, Button, Card, field } from "@/components/kit/ui";
+import { TraceView } from "@/components/trace-view";
 import { cn } from "@/lib/cn";
 import { priorityLabel, type Item, type StageDef } from "@/lib/flow";
 import { dueLabel, fromLocalInput, isOverdue, toLocalInput } from "@/lib/pipeline";
@@ -31,6 +32,7 @@ export function Detail(p: Props) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="detail-h" className="text-lg font-semibold">{sel.analysis.fields.name ?? "Unknown sender"}</h2>
         <div className="flex flex-wrap items-center gap-2">
+          <Badge data-testid="approval-badge" className={sel.approval === "approved" ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300" : sel.approval === "rejected" ? "bg-red-500/15 text-red-700 dark:text-red-300" : "bg-amber-500/15 text-amber-800 dark:text-amber-300"}>{sel.approval === "approved" ? "Approved" : sel.approval === "rejected" ? "Rejected" : "Awaiting approval"}</Badge>
           <Badge>{sel.mode === "recorded" ? "Recorded demo result" : sel.mode === "heuristic" ? "Keyword heuristic" : "AI result"}</Badge>
           <label htmlFor="mv" className="sr-only">Move to stage</label>
           <select id="mv" value={sel.stage} onChange={(e) => p.onMove(e.target.value)} className="min-h-11 rounded-lg border border-border bg-background px-2 py-1.5 text-sm">
@@ -51,6 +53,8 @@ export function Detail(p: Props) {
           </dl>
         </div>
       </div>
+
+      <TraceView item={sel} />
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>

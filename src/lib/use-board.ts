@@ -11,6 +11,7 @@ export function useBoard() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const first = useRef(true);
+  const dirty = useRef(false);
   const latest = useRef(st);
 
   useEffect(() => {
@@ -21,7 +22,7 @@ export function useBoard() {
   }, []);
   useEffect(() => {
     if (!hydrated) return;
-    if (first.current) { first.current = false; if (!st.items.length && !localStorage.getItem(STORAGE_KEY)) return; }
+    if (first.current) { first.current = false; if (!dirty.current && !st.items.length && !localStorage.getItem(STORAGE_KEY)) return; }
     const t = setTimeout(() => setSaveError(saveState(st)), 250);
     return () => clearTimeout(t);
   }, [st, hydrated]);
@@ -30,13 +31,13 @@ export function useBoard() {
   }, [st]);
   useEffect(() => {
     // flush a pending debounced save if the tab is closed or reloaded
-    const flush = () => { if (hydrated && (latest.current.items.length || localStorage.getItem(STORAGE_KEY))) saveState(latest.current); };
+    const flush = () => { if (hydrated && (dirty.current || latest.current.items.length || localStorage.getItem(STORAGE_KEY))) saveState(latest.current); };
     window.addEventListener("pagehide", flush);
     return () => window.removeEventListener("pagehide", flush);
   }, [hydrated]);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30_000); return () => clearInterval(t); }, []);
 
-  const patch = useCallback((fn: (s: Persisted) => Persisted) => { setNow(Date.now()); setSt(fn); }, []);
+  const patch = useCallback((fn: (s: Persisted) => Persisted) => { dirty.current = true; setNow(Date.now()); setSt(fn); }, []);
   /** Insert or replace items; enabled automation rules run on each one. */
   const upsert = useCallback((incoming: Item[]) => patch((s) => {
     const t = Date.now();

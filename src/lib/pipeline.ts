@@ -1,5 +1,5 @@
 // Pipeline logic: items, stages, SLA/due dates, search + filters, automation rules, activity log. Pure functions (testable).
-import { DEFAULT_STAGES, priorityLabel, type Analysis, type Item, type Lead, type StageDef } from "./flow";
+import { DEFAULT_STAGES, priorityLabel, type Analysis, type AuditEntry, type Item, type Lead, type StageDef } from "./flow";
 
 const H = 3_600_000;
 export const MAX_ACTIVITY = 100;
@@ -39,7 +39,7 @@ export function makeItem(lead: Lead, analysis: Analysis, score: number, mode: It
   const createdAt = lead.receivedAt ?? o.now - (o.ageHours ?? 0) * H;
   return {
     lead, analysis, score, mode, stage: o.stage ?? DEFAULT_STAGES[0].id, createdAt, enteredAt: createdAt, stageTimes: {},
-    dueAt: slaDueAt(createdAt, analysis.signals.urgency, o.sla ?? DEFAULT_SLA), tags: [], assignee: null,
+    dueAt: slaDueAt(createdAt, analysis.signals.urgency, o.sla ?? DEFAULT_SLA), tags: [], assignee: null, approval: "pending", audit: [],
     activity: [{ at: o.now, text: `Added (${mode === "ai" ? "AI analysis" : mode === "recorded" ? "recorded demo result" : "keyword heuristic"})` }],
   };
 }
@@ -64,6 +64,33 @@ export function assign(item: Item, who: string | null, now: number, why?: string
   if (item.assignee === w) return item;
   return logActivity({ ...item, assignee: w }, now, w ? `Assigned to ${w}${why ? ` (${why})` : ""}` : "Unassigned");
 }
+
+// ---------- human approval ----------
+export const MAX_AUDIT = 50;
+const audit = (item: Item, e: AuditEntry): Item => ({ ...item, audit: [...item.audit, e].slice(-MAX_AUDIT) });
+/** Approve, optionally with an edited draft reply. An edit is recorded with before/after text. */
+export function approveItem(item: Item, now: number, editedReply?: string): Item {
+  let out = item;
+  const r = editedReply?.trim();
+  const edited = !!r && r !== item.analysis.reply;
+  if (edited) out = audit({ ...out, analysis: { ...out.analysis, reply: r } }, { at: now, action: "edited", before: item.analysis.reply.slice(0, 2000), after: r.slice(0, 2000) });
+  out = audit({ ...out, approval: "approved" }, { at: now, action: "approved" });
+  return logActivity(out, now, edited ? "Approved with edited draft" : "Approved by a human");
+}
+/** Rejecting keeps the item and its audit trail; it is never released. */
+export function rejectItem(item: Item, now: number, reason?: string): Item {
+  const note = reason?.trim().slice(0, 200) || undefined;
+  return logActivity(audit({ ...item, approval: "rejected" }, { at: now, action: "rejected", note }), now, `Rejected${note ? `: ${note}` : ""}`);
+}
+export const reopenItem = (item: Item, now: number): Item => (item.approval === "pending" ? item : logActivity(audit({ ...item, approval: "pending" }, { at: now, action: "reopened" }), now, "Sent back to the approval queue"));
+/** Any draft change after approval needs a fresh approval. */
+export function draftChanged(item: Item, now: number): Item {
+  if (item.approval !== "approved") return item;
+  return logActivity(audit({ ...item, approval: "pending" }, { at: now, action: "draft-changed", note: "Draft changed after approval; approval needed again" }), now, "Draft changed: back to the approval queue");
+}
+/** Only approved items may be exported or sent. */
+export const releasable = (items: Item[]) => items.filter((i) => i.approval === "approved");
+export const pendingItems = (items: Item[]) => items.filter((i) => i.approval === "pending");
 
 // ---------- stages ----------
 export function validateStages(stages: StageDef[]): string | null {
@@ -168,6 +195,11 @@ export const DEFAULT_RULES: Rule[] = [
   { id: "r2", name: "Tag big budgets", enabled: true, field: "budget", op: "gte", value: "10000", action: "tag", target: "big-budget" },
   { id: "r3", name: "Angry customers to support lead", enabled: false, field: "sentiment", op: "equals", value: "negative", action: "assign", target: "Support lead" },
 ];
+
+/** Replace one rule in place, keeping its id, position and on/off state. */
+export function updateRule(rules: Rule[], id: string, edited: Rule): Rule[] {
+  return rules.map((r) => (r.id === id ? { ...edited, id: r.id, enabled: r.enabled } : r));
+}
 
 // ---------- stage editor ----------
 export type StageDraft = { id: string | null; label: string };

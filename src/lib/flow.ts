@@ -8,6 +8,10 @@ export const SENTIMENTS = ["negative", "neutral", "positive"] as const;
 export type StageDef = { id: string; label: string };
 export const DEFAULT_STAGES: StageDef[] = [{ id: "new", label: "New" }, { id: "qualified", label: "Qualified" }, { id: "replied", label: "Replied" }, { id: "closed", label: "Closed" }];
 export type ActivityEntry = { at: number; text: string };
+/** Human-in-the-loop gate: nothing leaves the app (export, webhook) until a person approves the item. */
+export type ApprovalStatus = "pending" | "approved" | "rejected";
+export type AuditAction = "approved" | "edited" | "rejected" | "reopened" | "draft-changed";
+export type AuditEntry = { at: number; action: AuditAction; note?: string; before?: string; after?: string };
 
 export type Analysis = {
   category: Category;
@@ -22,6 +26,7 @@ export type Item = {
   lead: Lead; analysis: Analysis; score: number; stage: string; mode: "recorded" | "heuristic" | "ai";
   createdAt: number; enteredAt: number; stageTimes: Record<string, number>;
   dueAt: number | null; tags: string[]; assignee: string | null; activity: ActivityEntry[];
+  approval: ApprovalStatus; audit: AuditEntry[];
 };
 
 /** The JSON schema the model is asked to follow (also shown in the UI). */
