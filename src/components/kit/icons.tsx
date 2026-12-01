@@ -18,3 +18,4 @@ export const IconMoon = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path 
 export const IconLock = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><rect x="4" y="9" width="12" height="8" rx="2" /><path d="M7 9V6.5a3 3 0 016 0V9" /></svg>;
 export const IconAlert = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M10 3l7.5 13h-15L10 3z" /><path d="M10 8.5v3.5M10 14.3v.1" /></svg>;
 export const IconInbox = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M2.5 11l2-6.5h11l2 6.5v4.5h-15V11z" /><path d="M2.5 11h4.2l.8 2h5l.8-2h4.2" /></svg>;
+export const IconClose = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><path d="M5 5l10 10M15 5L5 15" /></svg>;

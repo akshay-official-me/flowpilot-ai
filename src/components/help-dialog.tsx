@@ -5,7 +5,7 @@ import { Button } from "@/components/kit/ui";
 export const SHORTCUTS: [string, string][] = [
   ["?", "Open this help"], ["/", "Focus search"], ["n", "Focus the message box (new message)"],
   ["j / k", "Select next / previous card"], ["[ / ]", "Move selected card to previous / next stage"],
-  ["x", "Tick or untick the selected card for bulk actions"], ["1 – 6", "Switch view: Board, Analytics, Automation, Integrations, Approvals, Evals"],
+  ["x", "Tick or untick the selected card for bulk actions"], ["g then o / i / a / r / e / n / s", "Go to Overview, Inbox, Approvals, Automations, Evals, Analytics, Settings"], ["⌘K / Ctrl K", "Command palette"],
   ["e", "Download CSV (selected cards, or all)"], ["Esc", "Close dialog or details"],
 ];
 export function HelpDialog({ open, onClose, enabled, setEnabled }: { open: boolean; onClose: () => void; enabled: boolean; setEnabled: (v: boolean) => void }) {

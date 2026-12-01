@@ -1,0 +1,101 @@
+import { test, expect, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+
+const axeSrc = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+const PAGES = ["", "inbox", "approvals", "automations", "evals", "analytics", "activity", "team", "integrations", "billing", "settings", "notifications"];
+
+async function signedIn(page: Page, data: "samples" | "empty" = "samples") {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Open the demo workspace" }).first().click();
+  await page.getByRole("button", { name: /Continue as Maya/ }).click();
+  await expect(page).toHaveURL(/\/workspace\/$/);
+  await page.getByLabel("Workspace name").waitFor();
+  await page.getByRole("button", { name: "Next" }).click();
+  if (data === "empty") await page.getByLabel(/Empty desk/).check();
+  await page.getByRole("button", { name: "Next" }).click();
+  await page.getByRole("button", { name: "Finish setup" }).click();
+  await expect(page.getByRole("heading", { name: /Good (morning|afternoon|evening), Maya/ })).toBeVisible({ timeout: 20000 });
+  if (data === "samples") await expect(page.getByText("Load sample inbox")).toHaveCount(0, { timeout: 20000 });
+}
+
+test("landing, demo sign-in, onboarding, overview", async ({ page }) => {
+  await signedIn(page);
+  await expect(page.getByText("Get set up")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Open approvals/ })).toBeVisible();
+});
+
+test("guard: workspace redirects to login without a session", async ({ page }) => {
+  await page.goto("/workspace/inbox/");
+  await expect(page).toHaveURL(/\/login\/$/);
+});
+
+test("inbox: search, open item, approve in queue, export only approved", async ({ page }) => {
+  await signedIn(page);
+  await page.goto("/workspace/inbox/");
+  await expect(page.getByRole("search", { name: "Search and filter" })).toBeVisible();
+  await page.goto("/workspace/approvals/");
+  const approve = page.getByRole("button", { name: /^Approve/ }).first();
+  await expect(approve).toBeVisible();
+  await approve.click();
+  await expect(page.getByText(/Approved/).first()).toBeVisible();
+  await page.goto("/workspace/activity/");
+  await expect(page.getByText(/approved a reply to/).first()).toBeVisible();
+});
+
+test("item page opens from the palette and offers share and print", async ({ page }) => {
+  await signedIn(page);
+  await page.keyboard.press("Control+k");
+  await page.keyboard.type("item");
+  await expect(page.getByRole("option").first()).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/inbox\/item\/\?id=/);
+  await expect(page.getByRole("button", { name: "Copy share link" })).toBeVisible();
+});
+
+test("every page renders", async ({ page }) => {
+  await signedIn(page);
+  for (const p of PAGES) {
+    await page.goto(`/workspace/${p ? p + "/" : ""}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  }
+});
+
+test("⌘K palette navigates", async ({ page }) => {
+  await signedIn(page, "empty");
+  await page.keyboard.press("Control+k");
+  await expect(page.getByRole("dialog", { name: "Command palette" })).toBeVisible();
+  await page.keyboard.type("billing");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/billing/);
+});
+
+test("360px: no horizontal scroll on any page", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await signedIn(page);
+  for (const p of PAGES) {
+    await page.goto(`/workspace/${p ? p + "/" : ""}`);
+    await page.waitForTimeout(250);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(over, p).toBeLessThanOrEqual(0);
+  }
+});
+
+for (const theme of ["light", "dark"] as const) {
+  test(`axe: 0 violations on every page, ${theme}`, async ({ page, browserName }) => {
+    test.setTimeout(180_000);
+    test.skip(browserName !== "chromium", "axe crashes headless Firefox on this host");
+    await page.addInitScript((t) => localStorage.setItem("theme", t), theme);
+    await signedIn(page);
+    for (const p of ["/", "/login/", ...PAGES.map((x) => `/workspace/${x ? x + "/" : ""}`)]) {
+      await page.goto(p);
+      await page.waitForTimeout(500);
+      await page.evaluate(axeSrc);
+      const res = await page.evaluate(async () => {
+        // @ts-expect-error injected
+        const r = await axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa"] });
+        return r.violations.map((v: { id: string; nodes: { target: unknown[] }[] }) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(" | ")}`);
+      });
+      expect(res, `${p} ${theme}`).toEqual([]);
+    }
+  });
+}

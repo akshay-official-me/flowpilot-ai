@@ -9,7 +9,7 @@ import { dueLabel, fromLocalInput, isOverdue, toLocalInput } from "@/lib/pipelin
 import { TONES, TONE_LABEL, type Tone } from "@/lib/reply";
 
 type Props = {
-  item: Item; stages: StageDef[]; now: number; aiOn: boolean; busyReply: boolean; onClose: () => void;
+  item: Item; stages: StageDef[]; now: number; aiOn: boolean; busyReply: boolean; onStop?: () => void; onClose: () => void;
   onMove: (s: string) => void; onReply: (r: string) => void; onGenerate: (t: Tone) => void; onCopied: () => void;
   onDue: (d: number | null) => void; onAssign: (a: string) => void; onAddTag: (t: string) => void; onRemoveTag: (t: string) => void;
 };
@@ -92,7 +92,7 @@ export function Detail(p: Props) {
           <select id="tone" value={tone} onChange={(e) => setTone(e.target.value as Tone)} className="min-h-11 rounded-lg border border-border bg-background px-2 text-sm">
             {TONES.map((t) => <option key={t} value={t}>{TONE_LABEL[t]} tone</option>)}
           </select>
-          <Button variant="outline" onClick={() => p.onGenerate(tone)} disabled={p.busyReply}>{p.busyReply ? "Writing…" : "Generate draft"}</Button>
+          <Button variant="outline" onClick={() => p.onGenerate(tone)} disabled={p.busyReply}>{p.busyReply ? "Writing…" : p.item.analysis.reply ? "Regenerate draft" : "Generate draft"}</Button>{p.busyReply && p.onStop && <Button variant="ghost" onClick={p.onStop}>Stop</Button>}
           <Button variant="outline" onClick={copy}>{copied ? "Copied ✓" : "Copy reply"}</Button>
           <span className="text-xs text-muted-foreground">{p.aiOn ? "Drafts written by your model; review before sending." : "Demo mode: drafts come from tone templates, not AI."}</span>
         </div>

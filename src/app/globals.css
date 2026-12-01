@@ -16,6 +16,10 @@
   --ring: #b83c12;
   --signal: #d4481a;
   --grid: rgb(29 28 24 / 0.07);
+  --warn: #8a5a00;
+  --danger: #a3261c;
+  --hl: #d9a441;
+  --hl-soft: #f1e2bd;
 }
 .dark {
   --background: #0c1210;
@@ -30,6 +34,10 @@
   --ring: #f1a63a;
   --signal: #f1a63a;
   --grid: rgb(231 238 232 / 0.06);
+  --warn: #f1b95a;
+  --danger: #ff8f84;
+  --hl: #f1a63a;
+  --hl-soft: #3a2c10;
 }
 
 @theme inline {
@@ -44,6 +52,10 @@
   --color-accent: var(--accent);
   --color-ring: var(--ring);
   --color-signal: var(--signal);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-hl: var(--hl);
+  --color-hl-soft: var(--hl-soft);
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-code), ui-monospace, monospace;
@@ -72,3 +84,5 @@ mark.cite { background: color-mix(in oklab, var(--accent) 28%, transparent); col
 button, a, summary, select, input, textarea { transition: background-color 150ms, transform 150ms; }
 button:active:not(:disabled) { transform: translateY(1px); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+.kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }

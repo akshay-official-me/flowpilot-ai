@@ -1,0 +1,28 @@
+import type { SVGProps } from "react";
+// Navigation and action icons: same 20px grid and 1.6 round stroke as icons.tsx. Decorative (aria-hidden).
+const b = (p: SVGProps<SVGSVGElement>) => ({ width: 20, height: 20, viewBox: "0 0 20 20", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true, focusable: false, ...p });
+export const NHome = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><path d="M3 9.2L10 3l7 6.2V16.5a.8.8 0 01-.8.8H12v-5H8v5H3.8a.8.8 0 01-.8-.8V9.2z" /></svg>;
+export const NAsk = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><path d="M3.5 4.5h13v8.5H9l-3.5 3v-3h-2z" /><path d="M7 8.8h6" /></svg>;
+export const NLibrary = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><path d="M4 3.5v13M8 3.5v13" /><path d="M12.2 4.4l3.6-.9 2 12.1-3.6.9z" /></svg>;
+export const NHistory = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><path d="M3.5 10a6.5 6.5 0 106.5-6.5A6.7 6.7 0 005.4 5.4L3.5 7.3" /><path d="M3.5 3.8v3.5h3.5M10 6.5V10l2.6 1.6" /></svg>;
+export const NChart = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><path d="M3.5 3.5v13h13" /><path d="M7 13v-3M10.5 13V6.5M14 13v-5" /></svg>;
+export const NActivity = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><path d="M2.5 10h3.2l2-5.5 3.6 11 2-5.5h4.2" /></svg>;
+export const NTeam = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><circle cx="7.5" cy="7" r="2.8" /><path d="M2.5 16.5c.3-3 2.4-4.6 5-4.6s4.7 1.6 5 4.6" /><circle cx="14" cy="7.8" r="2.2" /><path d="M14.2 11.800c2 .1 3.1 1.5 3.3 3.8" /></svg>;
+export const NBilling = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><rect x="2.5" y="4.5" width="15" height="11" rx="2" /><path d="M2.5 8.200h15M5.5 12.500h3" /></svg>;
+export const NPlug = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><path d="M7 2.500v4M13 2.500v4M5 6.500h10v3.200a5 5 0 01-10 0V6.500zM10 14.700v2.8" /></svg>;
+export const NSettings = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><circle cx="10" cy="10" r="2.6" /><path d="M10 2.500v2M10 15.500v2M2.5 10h2M15.5 10h2M4.7 4.700l1.4 1.400M13.9 13.900l1.4 1.400M15.3 4.700l-1.4 1.400M6.1 13.900l-1.4 1.4" /></svg>;
+export const NBell = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><path d="M5 14.500V9.200a5 5 0 0110 0v5.300l1.5 1.500h-13L5 14.500zM8.2 17.500h3.6" /></svg>;
+export const NSearch = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><circle cx="8.8" cy="8.8" r="5.3" /><path d="M13 13l4 4" /></svg>;
+export const NMenu = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><path d="M3.5 6h13M3.5 10h13M3.5 14h13" /></svg>;
+export const NPlus = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><path d="M10 4v12M4 10h12" /></svg>;
+export const NDownload = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><path d="M10 3.500v9M6.2 9l3.8 3.800L13.8 9M3.5 14v2.500h13V14" /></svg>;
+export const NTrash = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><path d="M4 5.500h12M8 5.500V3.800h4v1.700M5.5 5.500l.7 11h7.600l.7-11M8.5 9v4.500M11.5 9v4.5" /></svg>;
+export const NCommand = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><path d="M7 7V5a2 2 0 10-2 2h10a2 2 0 10-2-2v10a2 2 0 102-2H5a2 2 0 102 2V7z" /></svg>;
+export const NOut = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><path d="M8 3.500H4.500v13H8M12 6.500l3.5 3.5-3.5 3.500M15.5 10H8" /></svg>;
+export const NChevron = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><path d="M7.5 4.500L13 10l-5.5 5.5" /></svg>;
+export const NLink = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><path d="M8.5 11.500a3.2 3.2 0 004.5 0l2.5-2.500a3.2 3.2 0 00-4.5-4.500l-1 1M11.5 8.500a3.2 3.2 0 00-4.5 0L4.5 11a3.2 3.2 0 004.5 4.500l1-1" /></svg>;
+export const NKey = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><circle cx="6.5" cy="13.5" r="3" /><path d="M8.7 11.300L16.5 3.500M13.5 6.500l2 2M11.5 8.500l1.5 1.5" /></svg>;
+export const NInbox = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><path d="M2.5 11l2-6.5h11l2 6.5v4.5h-15V11z" /><path d="M2.5 11h4.2l.8 2h5l.8-2h4.2" /></svg>;
+export const NApprove = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><path d="M10 2.5l6 2.3v4.6c0 3.6-2.4 6.2-6 8-3.6-1.8-6-4.4-6-8V4.8l6-2.3z" /><path d="M7.2 10l2 2 3.6-4" /></svg>;
+export const NRules = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><path d="M3 6h9M15 6h2M3 14h2M8 14h9" /><circle cx="13.5" cy="6" r="1.7" /><circle cx="6.5" cy="14" r="1.7" /></svg>;
+export const NEval = (p: SVGProps<SVGSVGElement>) => <svg {...b(p)}><path d="M3 16.5V8M8 16.5V4M13 16.5v-6M18 16.5H2" /></svg>;
