@@ -4,7 +4,7 @@
 
 **Live demo:** https://flowpilot-ai-69w.pages.dev · **Source:** https://github.com/akshay-official-me/flowpilot-ai
 
-**Lighthouse (mobile, live build, 1 Dec 2026):** Performance 94–96 (median of 3; 83–96 across all runs on a loaded host) · Accessibility 100 · Best Practices 100 · SEO 100. axe-core: 0 violations (WCAG 2.1 AA incl. contrast) in light and dark, desktop and 360px.
+**Lighthouse (mobile, live build, 1 Dec 2026):** Performance 92–96 (3 runs, after the feature release) · Accessibility 100 · Best Practices 96–100 · SEO 100. axe-core: 0 violations (WCAG 2.1 AA + best practice) on every view, light and dark, at 360px and 1280px, with 44px touch targets.
 
 ![FlowPilot AI screenshot](docs/screenshot.png)
 

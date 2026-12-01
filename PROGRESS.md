@@ -6,3 +6,4 @@ Gates: lint, 54 unit, build, e2e (chromium+firefox, port 4373) green; axe 0 + 44
 Decisions: localStorage not IndexedDB; URL/key never persisted; last stage = done (never overdue); synthetic sample timestamps; Discord JSON+status check, others no-cors opaque; shortcuts single-key, can be disabled.
 Known: axe crashes Firefox page on this host (skipped there); Discord/Teams not tested live; rule edit = delete+re-add; BYOK untested live; WebKit impossible here.
 Deploy: npm run build && wrangler pages deploy out --project-name flowpilot-ai (npm ci --include=dev).
+Live Lighthouse mobile (1 Dec, feature release): perf 92-96, a11y 100, BP 96-100, SEO 100.
