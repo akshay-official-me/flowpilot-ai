@@ -44,7 +44,7 @@ export default function BillingPage() {
             <div className="flex items-center justify-between"><h3 className="font-display text-xl font-semibold">{p.name}</h3>{p.id === plan.id && <Badge className="bg-primary/15 text-primary">current</Badge>}</div>
             <p className="text-sm text-muted-foreground">{p.blurb}</p>
             <p className="font-display text-3xl font-semibold tabular-nums">${price(p.price)}<span className="text-sm font-normal text-muted-foreground"> /seat/mo</span></p>
-            <ul className="flex-1 space-y-1.5 text-sm"><li>{p.seats} seats · {p.rules} rules</li><li>{p.runs.toLocaleString()} runs / month</li>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
+            <ul className="flex-1 space-y-1.5 text-sm"><li>{p.seats} {p.seats === 1 ? "seat" : "seats"} · {p.rules} rules</li><li>{p.runs.toLocaleString()} runs / month</li>{p.features.map((f) => <li key={f}>{f}</li>)}</ul>
             <Button variant={p.id === plan.id ? "outline" : "primary"} disabled={p.id === plan.id} onClick={() => toast(`Plan changes are disabled in this demo. ${p.name} would be $${price(p.price)} per seat per month.`)}>{p.id === plan.id ? "Your plan" : p.price === 0 ? "Downgrade" : "Upgrade"}</Button>
           </Card>
         ))}
