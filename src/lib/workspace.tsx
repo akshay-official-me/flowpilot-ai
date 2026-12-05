@@ -119,7 +119,7 @@ function useFlowState() {
 
   const exportItems = (fmt: ExportFormat, list: Item[]) => {
     const out = releasable(list);
-    if (!out.length) { err(list.length ? "Nothing exported: no approved items in that selection. Approve them in Approvals first." : "Nothing to export."); return; }
+    if (!out.length) { err(list.length ? "Nothing exported: no approved items in that selection. Clear them in Clearance first." : "Nothing to export."); return; }
     const e = EXPORTS[fmt];
     downloadText(e.file, e.mime, renderExport(fmt, out, stages));
     logActivity(`exported ${out.length} approved item${out.length === 1 ? "" : "s"} to`, e.label, "export");
@@ -130,7 +130,7 @@ function useFlowState() {
     let host: string;
     try { host = validateWebhookUrl(url).host; } catch (e) { return err((e as Error).message); }
     list = releasable(list);
-    if (!list.length) return err("Nothing sent: no approved items. Approve them in Approvals first.");
+    if (!list.length) return err("Nothing sent: no approved items. Clear them in Clearance first.");
     setSending(true);
     const prev = b.deliveries.find((d) => d.id === retryId);
     let entry: Delivery;

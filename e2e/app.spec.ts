@@ -11,17 +11,81 @@ async function signedIn(page: Page, data: "samples" | "empty" = "samples") {
   await page.getByRole("link", { name: "Open the demo workspace" }).first().click();
   await page.getByRole("button", { name: /Continue as Maya/ }).click();
   await expect(page).toHaveURL(/\/workspace\/$/);
-  await expect(page.getByRole("heading", { name: /Good (morning|afternoon|evening), Maya/ })).toBeVisible({ timeout: 20000 });
+  await expect(page.getByRole("heading", { level: 1, name: "Strip bay" })).toBeVisible({ timeout: 20000 });
 }
 
-test("landing, one-click demo, seeded overview", async ({ page }) => {
+const num = async (page: Page, id: string) => Number(await page.getByTestId(id).first().textContent());
+
+test("landing, one-click demo opens straight onto a seeded strip bay", async ({ page }) => {
   await signedIn(page);
-  await expect(page.getByText("Get set up")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Setup \d\/5/ })).toBeVisible();
   await expect(page.getByLabel("Workspace name")).toHaveCount(0);
-  await expect(page.getByText("Messages", { exact: true }).locator("xpath=..")).toContainText("22");
-  await expect(page.getByRole("link", { name: /Open approvals/ })).toBeVisible();
+  await expect(page.getByTestId("count-messages")).toHaveText("22");
+  await expect(page.locator("[data-card]")).toHaveCount(22);
+});
+
+test("numbers agree: bays, clock, nav badge, clearance, notices, analytics and billing", async ({ page }) => {
+  await signedIn(page);
+  const waiting = await num(page, "count-waiting"), late = await num(page, "count-overdue");
+  expect(waiting).toBe(9);
+  const bays = await page.locator("[data-testid^=bay-count-]").allTextContents();
+  expect(bays.reduce((n, t) => n + Number(t), 0)).toBe(22);
+  await expect(page.getByTestId("nav-waiting").first()).toHaveText(String(waiting));
+  await expect(page.getByText(`${late} overdue`, { exact: true })).toBeVisible();
+  await expect(page.locator(".strip .chip-late")).toHaveCount(late);
+  await expect(page.locator(".strip .chip-hold")).toHaveCount(waiting);
+  await page.goto("/workspace/approvals/");
+  await expect(page.getByTestId("queue-count")).toContainText(`${waiting} waiting`);
+  await page.getByRole("button", { name: /^Approve/ }).first().click();
+  await expect(page.getByTestId("queue-count")).toContainText(`${waiting - 1} waiting`);
+  await expect(page.getByTestId("nav-waiting").first()).toHaveText(String(waiting - 1));
+  await page.goto("/workspace/notifications/");
+  await expect(page.getByText(`${waiting - 1} drafts are waiting for approval`)).toBeVisible();
   await page.goto("/workspace/analytics/");
   await expect(page.getByText("Runs", { exact: true }).locator("xpath=..")).toContainText("22");
+  await page.goto("/workspace/billing/");
+  const invoices = await page.getByRole("list", { name: "Invoices" }).getByRole("listitem").allTextContents();
+  expect(invoices).toHaveLength(3);
+  for (const t of invoices) { const m = t.match(/(\d+) seats × \$(\d+)\$(\d+)\.00/)!; expect(Number(m[1]) * Number(m[2])).toBe(Number(m[3])); expect(m[2]).toBe("29"); }
+  await expect(page.getByText("$29").first()).toBeVisible();
+});
+
+test("strip drawer: open, clear for send, keyboard move", async ({ page }) => {
+  await signedIn(page);
+  const strip = page.locator(".strip", { has: page.locator(".chip-hold") }).first();
+  await strip.locator("[data-card]").click();
+  const drawer = page.getByRole("dialog", { name: /^Strip:/ });
+  await expect(drawer).toBeVisible();
+  await drawer.getByRole("button", { name: /^Approve for send/ }).click();
+  await expect(drawer.getByTestId("approval-badge")).toHaveText("Approved");
+  await page.keyboard.press("Escape");
+  await expect(drawer).toHaveCount(0);
+  await expect(page.getByTestId("count-waiting")).toHaveText("8");
+  const before = await num(page, "bay-count-new");
+  const id = await page.locator('section[aria-labelledby="col-new"] [data-card]').first().getAttribute("data-card");
+  await page.locator(`[data-card="${id}"]`).focus();
+  await page.locator(`[data-card="${id}"]`).press("Enter");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("]");
+  await expect(page.getByTestId("bay-count-new")).toHaveText(String(before - 1));
+});
+
+test("add dialog files a pasted message as a new strip", async ({ page }) => {
+  await signedIn(page);
+  await page.getByRole("button", { name: /Add messages/ }).click();
+  const d = page.getByRole("dialog", { name: "Add messages" });
+  await d.locator("#txt").fill("Hi, we need a quote for a new website. Budget $15k, urgent.\n\nThanks,\nNora Quill");
+  await d.getByRole("button", { name: "Analyze message" }).click();
+  await expect(d).toHaveCount(0);
+  await expect(page.getByTestId("count-messages")).toHaveText("23");
+  await expect(page.getByRole("button", { name: /Nora Quill/ }).first()).toBeVisible();
+});
+
+test("landing live bay runs the pipeline and waits for clearance", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Broken export" }).click();
+  await page.getByRole("button", { name: "Clear for send" }).click();
+  await expect(page.getByText("Only now could it leave.")).toBeVisible();
 });
 
 test("guard: workspace redirects to login without a session", async ({ page }) => {
@@ -78,6 +142,11 @@ test("360px: no horizontal scroll on any page", async ({ page }) => {
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(over, p).toBeLessThanOrEqual(0);
   }
+  for (const p of ["/", "/login/"]) {
+    await page.goto(p);
+    await page.waitForTimeout(250);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), p).toBeLessThanOrEqual(0);
+  }
 });
 
 for (const theme of ["light", "dark"] as const) {
@@ -102,9 +171,10 @@ for (const theme of ["light", "dark"] as const) {
 
 test("empty desk stays empty after reload and offers actions", async ({ page }) => {
   await signedIn(page, "empty");
-  await expect(page.getByText("Messages", { exact: true }).locator("xpath=..")).toContainText("0");
+  await expect(page.getByTestId("count-messages")).toHaveText("0");
   await page.reload();
-  await expect(page.getByText("Messages", { exact: true }).locator("xpath=..")).toContainText("0");
+  await expect(page.getByTestId("count-messages")).toHaveText("0");
+  await expect(page.getByRole("button", { name: "Load sample inbox" })).toBeVisible();
   await page.goto("/workspace/inbox/");
   await expect(page.getByTestId("board-empty")).toBeVisible();
 });
@@ -140,12 +210,17 @@ test("axe at 360px: scrollable tables are keyboard reachable", async ({ page, br
   }
 });
 
-test("settings Save button stays on one line at 1280", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
+test("settings Save button stays on one line at every width", async ({ page }) => {
   await signedIn(page);
   await page.goto("/workspace/settings/");
-  const box = await page.getByRole("button", { name: "Save", exact: true }).first().boundingBox();
-  expect(box!.height).toBeLessThanOrEqual(48);
+  const save = page.getByRole("button", { name: "Save", exact: true }).first();
+  for (const width of [320, 360, 768, 1024, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    const box = (await save.boundingBox())!;
+    expect(box.height, `height at ${width}`).toBeLessThanOrEqual(48);
+    expect(box.width, `width at ${width}`).toBeGreaterThan(48);
+    expect(box.x + box.width, `inside viewport at ${width}`).toBeLessThanOrEqual(width);
+  }
 });
 
 test("viewer: tone select disabled in item detail; trace rows wrap at 360px", async ({ page }) => {

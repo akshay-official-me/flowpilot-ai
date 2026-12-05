@@ -21,8 +21,8 @@ export function Palette({ onClose }: { onClose: () => void }) {
   const go = (href: string) => () => router.push(href);
   const cmds = useMemo<Cmd[]>(() => [
     ...NAV.map((n) => ({ id: n.href, label: `Go to ${n.label}`, hint: "Page", run: go(n.href) })),
-    { id: "samples", label: sampleLeft ? `Load ${sampleLeft} sample messages` : "Sample messages are loaded", hint: "Action", run: () => { router.push("/workspace/inbox/"); if (sampleLeft && can) void loadSamples(); } },
-    { id: "import", label: "Import messages (CSV, .eml, .mbox)", hint: "Action", run: go("/workspace/inbox/#import") },
+    { id: "samples", label: sampleLeft ? `Load ${sampleLeft} sample messages` : "Sample messages are loaded", hint: "Action", run: () => { router.push("/workspace/"); if (sampleLeft && can) void loadSamples(); } },
+    { id: "import", label: "Import messages (CSV, .eml, .mbox)", hint: "Action", run: go("/workspace/#import") },
     { id: "keys", label: "Keyboard shortcuts", hint: "Help", run: () => setModal({ k: "help" }) },
     { id: "theme", label: "Toggle light / dark", hint: "Action", run: () => { const d = document.documentElement; const on = !d.classList.contains("dark"); d.classList.toggle("dark", on); try { localStorage.setItem("theme", on ? "dark" : "light"); } catch { /* private mode */ } } },
     { id: "ai", label: `AI mode: ${ai.mode === "demo" ? "Demo (switch in Settings)" : "Own key"}`, hint: "Settings", run: go("/workspace/settings/#ai") },
@@ -49,7 +49,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
         ))}
         {!shown.length && <li className="p-4 text-sm text-muted-foreground">Nothing matches “{q}”.</li>}
       </ul>
-      <p className="border-t border-border px-3 py-2 text-xs text-muted-foreground">↑↓ move · Enter run · Esc close · shortcuts: g then o/i/a/r/e/n/s</p>
+      <p className="border-t border-border px-3 py-2 text-xs text-muted-foreground">↑↓ move · Enter run · Esc close · shortcuts: g then o/a/r/e/n/s</p>
     </dialog>
   );
 }

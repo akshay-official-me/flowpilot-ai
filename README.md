@@ -4,12 +4,15 @@
 
 **Live demo:** https://flowpilot-ai-69w.pages.dev · **Source:** https://github.com/akshay-official-me/flowpilot-ai
 
-**Lighthouse (mobile, live build, 1 Dec 2026):** Performance 92–96 (3 runs, after the feature release) · Accessibility 100 · Best Practices 96–100 · SEO 100. axe-core: 0 violations (WCAG 2.1 AA + best practice) on every view, light and dark, at 360px and 1280px, with 44px touch targets.
+**Lighthouse (mobile, 1 Dec 2026, measured on the previous design; not re-run since the 5 Dec redesign):** Performance 92–96 (3 runs, after the feature release) · Accessibility 100 · Best Practices 96–100 · SEO 100. axe-core: 0 violations (WCAG 2.1 AA + best practice) on every view, light and dark, at 360px and 1280px, with 44px touch targets.
 
-![FlowPilot AI screenshot](docs/screenshot.png)
+![FlowPilot strip bay](docs/screenshot.png)
+
+## Design: the strip bay (5 Dec 2026)
+FlowPilot borrows from air traffic control. Every message becomes a flight strip (category colour holder, priority score, reply clock, run-trace ticks, clearance state), strips move across bays, a response clock plots what is due and what is late, and nothing leaves until a person gives clearance. Type: Barlow Condensed, Barlow and Azeret Mono. Light and dark, reduced motion respected.
 
 ## A full product, not a single page (wave 2, Dec 2026)
-Landing page, one-click demo sign-in (no real accounts), a seeded workspace (22 fictional messages, no setup wizard), and a multi-page app: Overview, Inbox (board, filters, bulk actions, item page with share link and print/PDF), Approvals, Automations, Evals, Analytics (run history plus board), Activity log, Team (mock roles), Integrations (webhooks, exports, API keys), Usage & billing (plans only, no payments), Settings (approval policy, tone, AI mode, backup, delete-all), Notifications, ⌘K palette, toasts, light/dark, 360px responsive.
+Landing page, one-click demo sign-in (no real accounts), a seeded workspace (22 fictional messages, no setup wizard), and a multi-page app: Strip bay (response clock, board, filters, bulk actions, strip drawer, record page with share link and print/PDF), Clearance (the approval queue), Automations, Evals, Analytics (run history plus board), Activity log, Team (mock roles), Integrations (webhooks, exports, API keys), Usage & billing (plans only, no payments), Settings (approval policy, tone, AI mode, backup, delete-all), Notifications, ⌘K palette, toasts, light/dark, 360px responsive.
 - **Streaming drafts** with your own key (stop and regenerate); templates in demo mode.
 - **Trust ladder:** "Ask first" (default) or auto-approve items whose weakest run-trace step is at least 80% confident. Policy approvals are logged as such.
 - **Simulated, and labelled in the UI:** team, billing, API keys, notifications, and the run history behind Analytics (one run per sample message, plus your own runs). No real email connectors.

@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Instrument_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Azeret_Mono, Barlow, Barlow_Condensed } from "next/font/google";
 import { AISettingsProvider } from "@/lib/ai-settings";
 import { themeInitScript } from "@/components/kit/theme-toggle";
 import "./globals.css";
 
-const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"], axes: ["opsz"] });
-const body = Instrument_Sans({ variable: "--font-body", subsets: ["latin"] });
-const code = IBM_Plex_Mono({ variable: "--font-code", subsets: ["latin"], weight: ["400", "500"] });
+const display = Barlow_Condensed({ variable: "--font-condensed", subsets: ["latin"], weight: ["500", "600", "700"] });
+const body = Barlow({ variable: "--font-body", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
+const code = Azeret_Mono({ variable: "--font-code", subsets: ["latin"] });
 
 const url = "https://flowpilot-ai-69w.pages.dev";
 const title = "FlowPilot AI — AI inbox agent that automates triage";
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f3efe6" }, { media: "(prefers-color-scheme: dark)", color: "#0c1210" }],
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#0d1b27" }, { media: "(prefers-color-scheme: dark)", color: "#03080f" }],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

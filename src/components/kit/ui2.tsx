@@ -17,18 +17,21 @@ export function Empty({ title, body, action, art }: { title: string; body: strin
 }
 export function PageHeader({ title, sub, actions }: { title: string; sub?: string; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div className="min-w-0"><h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>{sub && <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{sub}</p>}</div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+    <div className="mb-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0"><h1 className="font-display text-4xl font-bold uppercase leading-none sm:text-5xl">{title}</h1>{sub && <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{sub}</p>}</div>
+        {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      </div>
+      <div aria-hidden className="runway mt-4 !h-[3px] opacity-80" />
     </div>
   );
 }
 export const field = "min-h-11 w-full rounded-lg border border-border bg-background px-3 text-sm";
 export function Stat({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: "ok" | "warn" | "bad" }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div className={cn("border-t-4 bg-card px-4 py-3", tone === "ok" ? "border-accent" : tone === "warn" ? "border-hl" : tone === "bad" ? "border-danger" : "border-primary")}>
       <p className="kicker">{label}</p>
-      <p className={cn("font-display mt-1 text-3xl font-semibold tracking-tight tabular-nums", tone === "ok" && "text-accent", tone === "warn" && "text-warn", tone === "bad" && "text-danger")}>{value}</p>
+      <p className={cn("num mt-1 text-5xl font-bold leading-none", tone === "warn" && "text-warn", tone === "bad" && "text-danger")}>{value}</p>
       {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
     </div>
   );

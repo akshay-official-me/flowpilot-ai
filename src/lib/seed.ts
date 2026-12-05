@@ -48,6 +48,8 @@ export function demoBoard(now: number): Persisted {
     if (decision === "rejected") it = rejectItem(it, later, "Not worth a reply");
     // Open work is mostly inside its SLA; a couple of cards are deliberately late so the warning state is visible.
     if (!decision) it = { ...it, dueAt: now + (k === 1 || k === 9 ? -(2 + (k % 3)) : 3 + ((k * 7) % 40)) * H };
+    // A decided message has no reply clock any more, so it can never count as late.
+    if (decision) it = { ...it, dueAt: null };
     return { ...it, assignee: k % 4 === 3 ? null : SEED_USERS[k % 3] };
   });
   return { ...emptyState(), items };

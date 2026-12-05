@@ -2,9 +2,10 @@ import type { SVGProps } from "react";
 // Custom 20px line icons: 1.6 stroke, square-ish caps to match the instrument-panel look. Decorative by default.
 const base = (p: SVGProps<SVGSVGElement>) => ({ width: 20, height: 20, viewBox: "0 0 20 20", fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true, focusable: false, ...p });
 export const Logo = (p: SVGProps<SVGSVGElement>) => (
-  <svg {...base({ width: 28, height: 28, viewBox: "0 0 28 28", ...p })} strokeWidth={1.8}>
-    <rect x="2" y="2" width="24" height="24" rx="6" fill="var(--primary)" stroke="none" />
-    <path d="M7 19l5-5-5-5" stroke="var(--primary-foreground)" /><path d="M14 19h7" stroke="var(--signal)" /><circle cx="21" cy="9" r="1.6" fill="var(--signal)" stroke="none" />
+  <svg {...base({ width: 28, height: 28, viewBox: "0 0 28 28", ...p })} stroke="none">
+    <rect width="28" height="28" rx="5" fill="#1943c0" />
+    <path d="M5 7h18v3.6H5zM5 12.2h13v3.6H5z" fill="#ffffff" />
+    <path d="M5 17.4h8V21H5z" fill="#ffc14a" /><path d="M15 21.4l9-6.6-2.6 7.8-2.4-2.4z" fill="#ffc14a" />
   </svg>
 );
 export const IconBoard = (p: SVGProps<SVGSVGElement>) => <svg {...base(p)}><rect x="2.5" y="3" width="4.5" height="14" rx="1" /><rect x="8.8" y="3" width="4.5" height="9" rx="1" /><rect x="15" y="3" width="2.5" height="11" rx="1" /></svg>;

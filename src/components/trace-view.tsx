@@ -11,7 +11,7 @@ export function TraceView({ item, heading = "h3" }: { item: Item; heading?: "h3"
   const H = heading;
   return (
     <div data-testid="trace">
-      <H className="text-sm font-semibold">Agent run trace</H>
+      <H className="font-display text-lg font-semibold uppercase">Agent run trace</H>
       <ol className="mt-1 space-y-1">
         {steps.map((s, k) => (
           <li key={s.id}>
@@ -19,7 +19,7 @@ export function TraceView({ item, heading = "h3" }: { item: Item; heading?: "h3"
               <summary className="flex min-h-11 cursor-pointer flex-wrap items-center gap-x-2 gap-y-1 px-3 py-1 text-sm">
                 <span className="font-medium">{k + 1}. {s.label}</span>
                 <span className="min-w-0 flex-1 basis-40 break-words text-muted-foreground">{s.output}</span>
-                <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", band(s.confidence) === "high" ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300" : band(s.confidence) === "medium" ? "bg-amber-500/15 text-amber-800 dark:text-amber-300" : "bg-red-500/15 text-red-700 dark:text-red-300")}>
+                <span className={cn("chip", band(s.confidence) === "high" ? "!border-accent !text-accent" : band(s.confidence) === "medium" ? "!border-warn !text-warn" : "!border-danger !text-danger")}>
                   {Math.round(s.confidence * 100)}% evidence ({band(s.confidence)})
                 </span>
               </summary>

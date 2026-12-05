@@ -21,7 +21,7 @@ export default function SharePage() {
           <div><h1 className="font-display text-2xl font-semibold">{s.analysis.fields.name ?? "Message"}</h1><p className="text-sm text-muted-foreground">{s.analysis.category.replace("_", " ")} · priority score {s.score} · {s.analysis.signals.urgency} urgency · read-only snapshot</p></div>
           <p className="text-sm">{s.analysis.summary}</p>
           <section aria-label="Original message"><h2 className="kicker mb-1">Original message</h2><p className="whitespace-pre-wrap rounded-lg bg-muted p-3 text-sm">{s.lead.text}</p></section>
-          <section aria-label="Drafted reply"><h2 className="kicker mb-1">Drafted reply (not yet approved)</h2><p className="whitespace-pre-wrap rounded-lg border border-border p-3 text-sm">{s.analysis.reply || "No draft yet."}</p></section>
+          <section aria-label="Drafted reply"><h2 className="kicker mb-1">Drafted reply</h2><p className="whitespace-pre-wrap rounded-lg border border-border p-3 text-sm">{s.analysis.reply || "No draft yet."}</p></section>
           <p className="text-xs text-muted-foreground">This page decodes the link in your browser. Nothing is stored on a server.</p>
         </Card>
       )}

@@ -17,7 +17,7 @@ export function IntegrationsView(p: Props) {
     <div className="grid gap-4 lg:grid-cols-2">
       <Card className="space-y-3">
         <h2 className="text-sm font-semibold">Export</h2>
-        {p.held > 0 && <p role="status" data-testid="held-note" className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-2 py-1 text-xs">{p.held} item(s) are held back: only human-approved items can be exported or sent. Approve them in the Approvals tab.</p>}
+        {p.held > 0 && <p role="status" data-testid="held-note" className="rounded-lg border border-warn/50 bg-hl-soft px-2 py-1 text-xs">{p.held} item(s) are held back: only human-approved items can be exported or sent. Approve them in Clearance.</p>}
         <p className="text-xs text-muted-foreground">Exporting {p.scopeLabel}. Select cards on the board to export only those.</p>
         <div className="grid gap-2">
           {ORDER.map((k) => <Button key={k} variant="outline" onClick={() => p.onExport(k)} disabled={!p.scope.length}>{EXPORTS[k].label}</Button>)}

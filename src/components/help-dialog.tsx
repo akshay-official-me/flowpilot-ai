@@ -4,9 +4,9 @@ import { Button } from "@/components/kit/ui";
 
 export const SHORTCUTS: [string, string][] = [
   ["?", "Open this help"], ["/", "Focus search"], ["n", "Focus the message box (new message)"],
-  ["j / k", "Select next / previous card"], ["[ / ]", "Move selected card to previous / next stage"],
-  ["x", "Tick or untick the selected card for bulk actions"], ["g then o / i / a / r / e / n / s", "Go to Overview, Inbox, Approvals, Automations, Evals, Analytics, Settings"], ["⌘K / Ctrl K", "Command palette"],
-  ["e", "Download CSV (selected cards, or all)"], ["Esc", "Close dialog or details"],
+  ["j / k", "Select next / previous strip"], ["[ / ]", "Move selected strip to previous / next bay"],
+  ["x", "Tick or untick the selected strip for bulk actions"], ["g then o / a / r / e / n / s", "Go to Bay, Clearance, Rules, Evals, Analytics, Settings"], ["⌘K / Ctrl K", "Command palette"],
+  ["e", "Download CSV (selected strips, or all)"], ["Esc", "Close dialog or details"],
 ];
 export function HelpDialog({ open, onClose, enabled, setEnabled }: { open: boolean; onClose: () => void; enabled: boolean; setEnabled: (v: boolean) => void }) {
   const ref = useRef<HTMLDialogElement>(null);
