@@ -53,7 +53,7 @@ export default function SettingsPage() {
             <Button variant="outline" onClick={() => { download("flowpilot-workspace.json", JSON.stringify({ settings: ws.settings, members: ws.members, activity: ws.activity }, null, 2), "application/json"); toast("Workspace metadata downloaded."); }}>Export settings and logs</Button></div></Card>
         {can && <Card className="space-y-3 border-danger/60"><h2 className="font-display text-lg font-semibold text-danger">Delete everything</h2>
           <p className="text-sm text-muted-foreground">Removes the board, run history, team, logs and settings from this browser. It cannot be undone. Type <strong>delete</strong> to confirm.</p>
-          <div className="flex gap-2"><label htmlFor="del" className="sr-only">Type delete to confirm</label><input id="del" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={field + " !w-48"} autoComplete="off" />
+          <div className="flex flex-wrap gap-2"><label htmlFor="del" className="sr-only">Type delete to confirm</label><input id="del" value={confirm} onChange={(e) => setConfirm(e.target.value)} className={field + " !w-48"} autoComplete="off" />
             <Button variant="outline" className="text-danger" disabled={confirm.trim().toLowerCase() !== "delete"} onClick={async () => { w.b.reset(); wipeWorkspace(); toast("Everything was deleted from this browser."); router.push("/"); }}>Delete all data</Button></div></Card>}
       </div>
     </div>

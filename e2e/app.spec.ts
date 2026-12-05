@@ -133,21 +133,23 @@ test("⌘K palette navigates", async ({ page }) => {
   await expect(page).toHaveURL(/billing/);
 });
 
-test("360px: no horizontal scroll on any page", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 });
-  await signedIn(page);
-  for (const p of PAGES) {
-    await page.goto(`/workspace/${p ? p + "/" : ""}`);
-    await page.waitForTimeout(250);
-    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(over, p).toBeLessThanOrEqual(0);
-  }
-  for (const p of ["/", "/login/"]) {
-    await page.goto(p);
-    await page.waitForTimeout(250);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), p).toBeLessThanOrEqual(0);
-  }
-});
+for (const width of [320, 360]) {
+  test(`${width}px: no horizontal scroll on any page`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await signedIn(page);
+    for (const p of PAGES) {
+      await page.goto(`/workspace/${p ? p + "/" : ""}`);
+      await page.waitForTimeout(250);
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(over, p).toBeLessThanOrEqual(0);
+    }
+    for (const p of ["/", "/login/"]) {
+      await page.goto(p);
+      await page.waitForTimeout(250);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), p).toBeLessThanOrEqual(0);
+    }
+  });
+}
 
 for (const theme of ["light", "dark"] as const) {
   test(`axe: 0 violations on every page, ${theme}`, async ({ page, browserName }) => {

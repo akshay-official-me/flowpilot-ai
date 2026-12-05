@@ -37,11 +37,11 @@ export default function Landing() {
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-card focus:p-3">Skip to content</a>
       <header className="console-bar sticky top-0 z-30">
-        <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-3 px-4 sm:px-6">
-          <Link href="/" className="font-display flex min-h-11 items-center gap-2.5 text-xl font-bold uppercase tracking-wide"><Logo width={30} height={30} aria-hidden />FlowPilot</Link>
+        <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
+          <Link href="/" className="font-display flex min-h-11 items-center gap-2 text-lg font-bold uppercase tracking-wide sm:gap-2.5 sm:text-xl"><Logo width={30} height={30} aria-hidden />FlowPilot</Link>
           <nav aria-label="Primary" className="font-display ml-auto hidden gap-6 text-base font-semibold uppercase tracking-wide md:flex">{[["#features", "Route"], ["#compare", "Compare"], ["#pricing", "Pricing"], ["#faq", "FAQ"]].map(([h, l]) => <a key={h} href={h} className="text-console-mute hover:text-console-fg">{l}</a>)}</nav>
           <div className="con-tool ml-auto md:ml-2"><ThemeToggle /></div>
-          <Link href="/login/" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-lg bg-[#ffc14a] px-4 text-sm font-bold text-[#0d1b27]">Try the demo</Link>
+          <Link href="/login/" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-lg bg-[#ffc14a] px-2.5 text-sm font-bold text-[#0d1b27] sm:px-4">Try the demo</Link>
         </div>
       </header>
       <main id="main" className="flex-1">
