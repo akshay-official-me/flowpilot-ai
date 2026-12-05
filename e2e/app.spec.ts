@@ -6,22 +6,22 @@ const PAGES = ["", "inbox", "approvals", "automations", "evals", "analytics", "a
 
 async function signedIn(page: Page, data: "samples" | "empty" = "samples") {
   await page.goto("/");
+  // An already-stored board (here an empty one) is kept by the demo sign-in.
+  if (data === "empty") await page.evaluate(() => localStorage.setItem("flowpilot:v1", JSON.stringify({ v: 1, items: [] })));
   await page.getByRole("link", { name: "Open the demo workspace" }).first().click();
   await page.getByRole("button", { name: /Continue as Maya/ }).click();
   await expect(page).toHaveURL(/\/workspace\/$/);
-  await page.getByLabel("Workspace name").waitFor();
-  await page.getByRole("button", { name: "Next" }).click();
-  if (data === "empty") await page.getByLabel(/Empty desk/).check();
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.getByRole("button", { name: "Finish setup" }).click();
   await expect(page.getByRole("heading", { name: /Good (morning|afternoon|evening), Maya/ })).toBeVisible({ timeout: 20000 });
-  if (data === "samples") await expect(page.getByText("Load sample inbox")).toHaveCount(0, { timeout: 20000 });
 }
 
-test("landing, demo sign-in, onboarding, overview", async ({ page }) => {
+test("landing, one-click demo, seeded overview", async ({ page }) => {
   await signedIn(page);
   await expect(page.getByText("Get set up")).toBeVisible();
+  await expect(page.getByLabel("Workspace name")).toHaveCount(0);
+  await expect(page.getByText("Messages", { exact: true }).locator("xpath=..")).toContainText("22");
   await expect(page.getByRole("link", { name: /Open approvals/ })).toBeVisible();
+  await page.goto("/workspace/analytics/");
+  await expect(page.getByText("Runs", { exact: true }).locator("xpath=..")).toContainText("22");
 });
 
 test("guard: workspace redirects to login without a session", async ({ page }) => {
@@ -100,7 +100,7 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
-test("empty desk stays empty after onboarding and reload", async ({ page }) => {
+test("empty desk stays empty after reload and offers actions", async ({ page }) => {
   await signedIn(page, "empty");
   await expect(page.getByText("Messages", { exact: true }).locator("xpath=..")).toContainText("0");
   await page.reload();
@@ -113,7 +113,6 @@ test("viewer is read-only in settings and inbox", async ({ page }) => {
   await page.goto("/login/");
   await page.getByRole("button", { name: /Continue as Tom/ }).click();
   await expect(page).toHaveURL(/\/workspace\/$/);
-  await page.getByRole("button", { name: "Skip" }).click();
   await page.goto("/workspace/settings/");
   await expect(page.getByText(/Viewer: read only/)).toBeVisible();
   await expect(page.locator("#trust")).toBeDisabled();
@@ -141,17 +140,12 @@ test("axe at 360px: scrollable tables are keyboard reachable", async ({ page, br
   }
 });
 
-test("wizard shows the real message count for the chosen dataset", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: "Open the demo workspace" }).first().click();
-  await page.getByRole("button", { name: /Continue as Maya/ }).click();
-  await page.getByLabel("Workspace name").waitFor();
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.getByLabel(/Support tickets/).check();
-  await page.getByRole("button", { name: "Next" }).click();
-  const n = (await page.getByText(/You will start with/).textContent())!.match(/(\d+) message/)![1];
-  expect(Number(n)).toBeGreaterThan(0);
-  await expect(page.getByText("Messages", { exact: true }).locator("xpath=..")).toContainText(n);
+test("settings Save button stays on one line at 1280", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await signedIn(page);
+  await page.goto("/workspace/settings/");
+  const box = await page.getByRole("button", { name: "Save", exact: true }).first().boundingBox();
+  expect(box!.height).toBeLessThanOrEqual(48);
 });
 
 test("viewer: tone select disabled in item detail; trace rows wrap at 360px", async ({ page }) => {

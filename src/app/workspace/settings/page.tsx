@@ -34,7 +34,7 @@ export default function SettingsPage() {
       <fieldset disabled={!can} className="min-w-0 space-y-6 border-0 p-0">
         <Card className="space-y-3"><h2 className="font-display text-lg font-semibold">Workspace</h2>
           <div><label htmlFor="ws-name" className="block text-xs font-medium text-muted-foreground">Workspace name</label>
-            <div className="flex gap-2"><input id="ws-name" value={name ?? s.workspace} onChange={(e) => setName(e.target.value)} className={field} /><Button variant="outline" disabled={name === null || !name.trim() || name === s.workspace} onClick={() => { set("workspace", name!.trim(), "workspace name"); setName(null); }}>Save</Button></div></div>
+            <div className="flex gap-2"><input id="ws-name" value={name ?? s.workspace} onChange={(e) => setName(e.target.value)} className={field} /><Button variant="outline" className="shrink-0 whitespace-nowrap" disabled={name === null || !name.trim() || name === s.workspace} onClick={() => { set("workspace", name!.trim(), "workspace name"); setName(null); }}>Save</Button></div></div>
           <p className="text-xs text-muted-foreground">Signed in as {ws.session!.name} ({ws.session!.email}), role {ws.session!.role}. Demo account.</p></Card>
         <section id="ai" className="space-y-3 scroll-mt-20"><h2 className="font-display text-lg font-semibold">AI</h2><AIModePanel />
           <Card className="divide-y divide-border !py-2">

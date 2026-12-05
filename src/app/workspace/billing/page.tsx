@@ -29,7 +29,7 @@ export default function BillingPage() {
           <Meter label="Runs this month" used={month} limit={plan.runs} />
           <Meter label="Automation rules" used={b.rules.length} limit={plan.rules} />
           <Meter label="Seats" used={ws.members.filter((m) => m.status === "active").length} limit={plan.seats} />
-          <p className="text-xs text-muted-foreground">Runs come from the run history behind Analytics (sample history plus your own runs). About {(bytes / 1024).toFixed(0)} KB of message text is stored in this browser.</p></Card>
+          <p className="text-xs text-muted-foreground">Runs come from the run history behind Analytics (sample messages plus your own runs). About {(bytes / 1024).toFixed(0)} KB of message text is stored in this browser.</p></Card>
         <Card className="space-y-3"><h2 className="font-display text-lg font-semibold">Payment method</h2><p className="text-sm text-muted-foreground">None on file. FlowPilot never asks for a card in this demo.</p>
           <Button variant="outline" onClick={() => toast("Payments are switched off in this demo.", { tone: "error" })}>Add payment method</Button></Card>
       </div>

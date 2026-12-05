@@ -54,7 +54,7 @@ function useFlowState() {
         // Trust setting: with "auto-high", an item whose weakest step has confidence >= 0.8 is approved by policy (logged as such). Default asks first.
         if (trust === "auto-high" && lowestStep(buildTrace(item)).confidence >= 0.8) item = itemLog(approveItem(item, t), t, "Auto-approved by workspace trust setting");
         b.upsert([item]);
-        recordRun(item.analysis.category, item.analysis.signals.urgency, ai.config ? "byok" : "demo", Math.round(performance.now() - t0));
+        recordRun(item.analysis.category, item.analysis.signals.urgency, ai.config ? "byok" : "demo", Math.round(performance.now() - t0), lead.id);
         if (item.approval === "approved") setOutcome("approved");
         done++;
       } catch (e) { failed++; lastErr = (e as Error).message; }

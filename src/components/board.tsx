@@ -11,7 +11,7 @@ type Props = {
   total: number; visible: Item[]; stages: StageDef[]; now: number; tags: string[];
   filters: Filters; setFilters: (f: Filters) => void; sort: SortKey; setSort: (s: SortKey) => void;
   selected: string | null; onSelect: (id: string) => void;
-  checked: Set<string>; setChecked: (s: Set<string>) => void;
+  checked: Set<string>; setChecked: (s: Set<string>) => void; onLoad?: () => void; onAdd?: () => void;
   onBulkMove: (stage: string) => void; onBulkTag: (tag: string) => void; onBulkDelete: () => void; onBulkExport: (f: ExportFormat) => void; readOnly?: boolean;
 };
 
@@ -29,6 +29,7 @@ export function BoardView(p: Props) {
       <span className="grid size-14 place-items-center rounded-full border border-dashed border-border text-muted-foreground"><IconInbox className="size-7" /></span>
       <p className="font-display text-lg font-semibold">Your desk is clear</p>
       <p className="max-w-sm text-sm text-muted-foreground">No messages yet. Load the sample inbox, pick a dataset, import a file or paste your own. Each message gets a category, fields, a priority score and a draft reply.</p>
+      {!p.readOnly && <div className="flex flex-wrap justify-center gap-2">{p.onLoad && <Button onClick={p.onLoad}>Load sample inbox</Button>}{p.onAdd && <Button variant="outline" onClick={p.onAdd}>Add your own</Button>}</div>}
     </Card>
   );
   return (

@@ -6,7 +6,7 @@ import type { Item } from "@/lib/flow";
 import { pendingItems } from "@/lib/pipeline";
 
 type Props = {
-  items: Item[]; onApprove: (id: string, editedReply?: string) => void; onReject: (id: string, reason: string) => void; onReopen: (id: string) => void; onOpen: (id: string) => void;
+  items: Item[]; onApprove: (id: string, editedReply?: string) => void; onReject: (id: string, reason: string) => void; onReopen: (id: string) => void; onOpen: (id: string) => void; onLoad?: () => void;
 };
 const who = (i: Item) => i.analysis.fields.name ?? i.analysis.fields.company ?? "Unknown sender";
 
@@ -41,7 +41,7 @@ function QueueCard({ item, onApprove, onReject }: { item: Item; onApprove: Props
   );
 }
 
-export function ApprovalsView({ items, onApprove, onReject, onReopen, onOpen }: Props) {
+export function ApprovalsView({ items, onApprove, onReject, onReopen, onOpen, onLoad }: Props) {
   const pending = pendingItems(items);
   const decided = items.filter((i) => i.approval !== "pending");
   return (
@@ -51,7 +51,7 @@ export function ApprovalsView({ items, onApprove, onReject, onReopen, onOpen }: 
         <p className="text-xs text-muted-foreground">Nothing is exported or sent to a webhook until a person approves it. You can approve as is, edit the draft and approve, or reject. Rejections stay in the audit log and are never released. Editing an approved draft later sends it back here.</p>
         <p role="status" className="text-sm font-medium" data-testid="queue-count">{pending.length} waiting, {decided.filter((i) => i.approval === "approved").length} approved, {decided.filter((i) => i.approval === "rejected").length} rejected</p>
       </Card>
-      {!items.length && <Card className="text-sm text-muted-foreground">No messages yet. Load the samples or paste a message on the left, and each one will wait here for your decision.</Card>}
+      {!items.length && <Card className="space-y-3 text-sm text-muted-foreground"><p>No messages yet. Load the samples or add your own, and each draft will wait here for your decision.</p>{onLoad && <Button onClick={onLoad}>Load sample inbox</Button>}</Card>}
       {!!items.length && !pending.length && <Card className="text-sm text-muted-foreground" data-testid="queue-empty">The queue is empty: every message has a decision.</Card>}
       <ul className="space-y-3">{pending.map((i) => <QueueCard key={i.lead.id} item={i} onApprove={onApprove} onReject={onReject} />)}</ul>
       {!!decided.length && (

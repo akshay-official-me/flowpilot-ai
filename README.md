@@ -9,10 +9,10 @@
 ![FlowPilot AI screenshot](docs/screenshot.png)
 
 ## A full product, not a single page (wave 2, Dec 2026)
-Landing page, one-click demo sign-in (no real accounts), first-run onboarding, and a multi-page app: Overview, Inbox (board, filters, bulk actions, item page with share link and print/PDF), Approvals, Automations, Evals, Analytics (run history plus board), Activity log, Team (mock roles), Integrations (webhooks, exports, API keys), Usage & billing (plans only, no payments), Settings (approval policy, tone, AI mode, backup, delete-all), Notifications, ⌘K palette, toasts, light/dark, 360px responsive.
+Landing page, one-click demo sign-in (no real accounts), a seeded workspace (22 fictional messages, no setup wizard), and a multi-page app: Overview, Inbox (board, filters, bulk actions, item page with share link and print/PDF), Approvals, Automations, Evals, Analytics (run history plus board), Activity log, Team (mock roles), Integrations (webhooks, exports, API keys), Usage & billing (plans only, no payments), Settings (approval policy, tone, AI mode, backup, delete-all), Notifications, ⌘K palette, toasts, light/dark, 360px responsive.
 - **Streaming drafts** with your own key (stop and regenerate); templates in demo mode.
 - **Trust ladder:** "Ask first" (default) or auto-approve items whose weakest run-trace step is at least 80% confident. Policy approvals are logged as such.
-- **Simulated, and labelled in the UI:** team, billing, API keys, notifications, and the 28-day run history behind Analytics (a seeded sample plus your own runs). No real email connectors.
+- **Simulated, and labelled in the UI:** team, billing, API keys, notifications, and the run history behind Analytics (one run per sample message, plus your own runs). No real email connectors.
 - Competitor research (6 products, public pages, unverified items marked): [research/COMPETITORS.md](research/COMPETITORS.md).
 
 ## The problem

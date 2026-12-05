@@ -42,7 +42,7 @@ export default function InboxPage() {
     <div className="space-y-5">
       <PageHeader title="Inbox" sub="Every message is classified, scored and drafted. Nothing leaves until you approve it." actions={!can ? <p className="text-sm text-muted-foreground">Viewer: read only</p> : <button type="button" onClick={() => setAdd(!add)} aria-expanded={add} className="min-h-11 rounded-lg border border-foreground/25 bg-card px-3 text-sm font-medium hover:bg-muted">{add ? "Hide add messages" : "Add messages"}</button>} />
       {add && can && <Intake busy={w.busy} demo={!ai.config} byokNoKey={ai.mode === "byok" && !ai.config} sampleCount={w.sampleLeft} onSamples={() => void w.loadSamples()} onDataset={(id) => void w.loadDataset(id)} onImport={(m, f) => void w.importMessages(m, f)} onError={w.err} onNote={w.ok} />}
-      <BoardView readOnly={!can} total={items.length} visible={visible} stages={stages} now={b.now} tags={allTags(items)} filters={filters} setFilters={setFilters} sort={sort} setSort={setSort}
+      <BoardView readOnly={!can} onLoad={() => void w.loadSamples()} onAdd={() => setAdd(true)} total={items.length} visible={visible} stages={stages} now={b.now} tags={allTags(items)} filters={filters} setFilters={setFilters} sort={sort} setSort={setSort}
         selected={selected} onSelect={setSelected} checked={checked} setChecked={setChecked}
         onBulkMove={(s) => { if (can) w.move([...checked], s); }} onBulkTag={(t) => { if (can) b.mutate([...checked], (i, tm) => addTag(i, t, tm)); }}
         onBulkDelete={() => { if (!can) return; const n = checked.size; b.remove([...checked]); setChecked(new Set()); setSelected(null); toast(`Deleted ${n} item(s).`); }}

@@ -12,6 +12,7 @@ export default function ApprovalsPage() {
     <div className="space-y-5">
       <PageHeader title="Approvals" sub={w.b && w.ai.config ? "Drafted replies wait here. Only approved items can be exported or sent." : "Drafted replies wait here. Only approved items can be exported or sent. Demo mode uses rule-based drafts."} />
       <ApprovalsView items={w.items} onApprove={w.approve} onReject={w.reject}
+        onLoad={() => void w.loadSamples()}
         onReopen={(id) => { w.b.mutate([id], (i, t) => reopenItem(i, t)); w.ok("Moved back to pending."); }}
         onOpen={(id) => router.push(`/workspace/inbox/item/?id=${encodeURIComponent(id)}`)} />
     </div>
