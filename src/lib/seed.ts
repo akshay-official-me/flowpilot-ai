@@ -22,7 +22,7 @@ const SUMMARIES: Record<string, string> = {
   "d-sup-7": "Asks whether single sign-on works with their identity provider.",
   "d-sup-8": "Asks for a copy of last month's invoice for accounting.",
 };
-const first = (t: string) => { const s = t.replace(/\s+/g, " ").replace(/^(hi|hello|hey)[^.!?]{0,20}[.!?,]\s*/i, ""); const m = s.match(/^.{20,110}?[.!?](?=\s|$)/); return m ? m[0] : `${s.slice(0, 96).replace(/\s+\S*$/, "")}…`; };
+const first = (t: string) => { const s = t.replace(/\s+/g, " ").replace(/^(hi|hello|hey)[^.!?]{0,20}[.!?,]\s*/i, "").replace(/^./, (c) => c.toUpperCase()); const m = s.match(/^.{20,110}?[.!?](?=\s|$)/); return m ? m[0] : `${s.slice(0, 96).replace(/\s+\S*$/, "")}…`; };
 
 /** [hours since arrival, stage index, decision] for each seeded message, in order. */
 const PLAN: [number, number, "approved" | "rejected" | null][] = [
