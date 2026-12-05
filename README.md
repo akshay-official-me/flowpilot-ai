@@ -87,3 +87,7 @@ Deploy the `out/` folder to any static host (e.g. `wrangler pages deploy out --p
 Built by **Akshay Kumar — available for freelance** AI & full-stack work. Profile links: _to be added_.
 
 MIT licensed.
+
+## Auto-deploy
+
+Every push to `main` runs lint, tests, build and browser tests in [GitHub Actions](https://github.com/akshay-official-me/flowpilot-ai/actions). If all pass, the build is deployed to https://flowpilot-ai-69w.pages.dev (Cloudflare Pages).
