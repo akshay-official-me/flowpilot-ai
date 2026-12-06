@@ -10,8 +10,10 @@
   --warn: #7d4e00; --danger: #ad231b; --hl: #e5a300; --hl-soft: #ffefc2; --grid: rgb(13 27 39 / 0.07);
   --c-sales_lead: #1943c0; --c-support_request: #c98700; --c-partnership: #0b807a; --c-spam: #7b8794; --c-other: #a4476f;
   --console: #0d1b27; --console-fg: #e8f0f7; --console-mute: #9fb2c5; --console-line: rgb(232 240 247 / 0.14);
+  color-scheme: light; accent-color: var(--primary); scrollbar-color: color-mix(in srgb, var(--foreground) 32%, transparent) transparent;
 }
 .dark {
+  color-scheme: dark;
   --background: #060e17; --foreground: #e5eef6; --muted: #142435; --muted-foreground: #96abc1;
   --card: #0f1d2c; --border: #233a53; --bay: #0a1623;
   --primary: #93b4ff; --primary-foreground: #06122b; --accent: #52dca2; --ring: #93b4ff; --signal: #ff8f4d;

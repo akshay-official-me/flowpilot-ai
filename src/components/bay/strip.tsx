@@ -2,7 +2,7 @@
 import { memo, useMemo } from "react";
 import { cn } from "@/lib/cn";
 import { priorityLabel, type Item, type StageDef } from "@/lib/flow";
-import { dueLabel, isOverdue } from "@/lib/pipeline";
+import { dueLabel, isOverdue, onClock } from "@/lib/pipeline";
 import { buildTrace } from "@/lib/trace";
 import { CAT_LABEL, bandColor, catColor, nameOf } from "./cat";
 
@@ -27,7 +27,7 @@ export const Strip = memo(function Strip({ item: i, stages, now, on, checked, ca
   const id = i.lead.id;
   const name = nameOf(i.analysis.fields.name);
   const over = isOverdue(i, stages, now);
-  const timed = i.dueAt != null && i.stage !== stages[stages.length - 1]?.id;
+  const timed = onClock(i, stages);
   return (
     <li className="strip rise" data-on={on || checked} draggable={canDrag} style={{ ["--cat" as string]: catColor(i.analysis.category), viewTransitionName: `strip-${id.replace(/[^a-zA-Z0-9-]/g, "-")}` }}
       onDragStart={(e) => { e.dataTransfer.setData("text/plain", id); e.dataTransfer.effectAllowed = "move"; e.currentTarget.dataset.drag = "true"; }}

@@ -20,11 +20,11 @@ export function Toolbar(p: ToolProps) {
     <div role="search" aria-label="Search and filter" className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
         <label htmlFor="q" className="sr-only">Search messages</label>
-        <input id="q" type="search" value={filters.q} onChange={(e) => f({ q: e.target.value })} placeholder="Search name, company, text…" className={cn(field, "!w-auto flex-1 basis-48 sm:max-w-sm")} autoComplete="off" />
-        <Button variant="outline" aria-expanded={open} aria-controls="filter-panel" onClick={() => setOpen(!open)}>Filters &amp; sort{active > 0 && <span className="num rounded-sm bg-primary px-1.5 text-sm leading-5 text-primary-foreground">{active}</span>}</Button>
-        <p role="status" className="font-mono text-[11px] text-muted-foreground">Showing {p.shown} of {p.total}</p>
+        <input id="q" type="search" value={filters.q} onChange={(e) => f({ q: e.target.value })} placeholder="Search name, company, text…" className={cn(field, "!w-auto min-w-0 flex-1 basis-32 sm:max-w-sm sm:basis-48")} autoComplete="off" />
+        <Button variant="outline" aria-expanded={open} aria-controls="filter-panel" onClick={() => setOpen(!open)}><span>Filters<span className="max-sm:sr-only">{" "}&amp; sort</span></span>{active > 0 && <span className="num rounded-sm bg-primary px-1.5 text-sm leading-5 text-primary-foreground">{active}</span>}</Button>
+        <p role="status" className={cn("font-mono text-[11px] text-muted-foreground", !hasFilters(filters) && "max-sm:sr-only")}>Showing {p.shown} of {p.total}</p>
         {hasFilters(filters) && <Button variant="ghost" onClick={() => setFilters(NO_FILTERS)}>Clear filters</Button>}
-        <Button variant="ghost" className="sm:ml-auto" onClick={p.onSelectAll} disabled={!p.shown}>Select all shown</Button>
+        <Button variant="ghost" className="max-sm:hidden sm:ml-auto" onClick={p.onSelectAll} disabled={!p.shown}>Select all shown</Button>
       </div>
       <div id="filter-panel" hidden={!open} className="rise grid gap-3 rounded-xl border border-border bg-card p-3 sm:grid-cols-2 lg:grid-cols-5">
         {sel("f-stage", "Bay", filters.stage, (v) => f({ stage: v }), [["all", "All bays"], ...p.stages.map((s) => [s.id, s.label] as [string, string])])}
@@ -32,6 +32,7 @@ export function Toolbar(p: ToolProps) {
         {sel("f-tag", "Tag", filters.tag, (v) => f({ tag: v }), [["all", "Any tag"], ...p.tags.map((t) => [t, t] as [string, string])])}
         {sel("f-sort", "Sort strips by", p.sort, (v) => p.setSort(v as SortKey), [["priority", "Priority"], ["due", "Due soonest"], ["newest", "Newest"]])}
         <label className="flex min-h-11 items-center gap-2 self-end text-sm"><input type="checkbox" className="size-5" checked={filters.overdue} onChange={(e) => f({ overdue: e.target.checked })} />Overdue only</label>
+        <Button variant="outline" className="sm:hidden" onClick={() => { p.onSelectAll(); setOpen(false); }} disabled={!p.shown}>Select all shown</Button>
       </div>
     </div>
   );

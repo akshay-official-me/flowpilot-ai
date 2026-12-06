@@ -23,18 +23,22 @@ function classifyStep(text: string, a: Analysis): TraceStep {
   if (rivals.length) { conf -= 0.2; rationale.push(`Stronger cues exist for ${rivals.map(([c, w]) => `${c.replace("_", " ")} (${w.map((x) => `“${x}”`).join(", ")})`).join("; ")}: worth a human look.`); }
   return { id: "classify", label: "Classify", output: a.category.replace("_", " "), confidence: clamp(conf), rationale };
 }
+/** A value counts as found only as whole words: "Liam O" does not ground in "Liam O'Connor". */
+const wholeWords = (text: string, v: string) => new RegExp(`(?<![\\p{L}'’])${v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}'’])`, "iu").test(text);
 function extractStep(text: string, a: Analysis): TraceStep {
   const t = text.toLowerCase();
   const f = a.fields;
   const checks: [string, string | number | null, boolean][] = [
-    ["name", f.name, !!f.name && t.includes(f.name.toLowerCase())], ["company", f.company, !!f.company && t.includes(f.company.toLowerCase())], ["email", f.email, !!f.email && t.includes(f.email.toLowerCase())],
+    ["name", f.name, !!f.name && wholeWords(text, f.name)], ["company", f.company, !!f.company && t.includes(f.company.toLowerCase())], ["email", f.email, !!f.email && t.includes(f.email.toLowerCase())],
     ["budget", f.budget_usd, f.budget_usd != null && (new RegExp(`\\$\\s?${Math.round(f.budget_usd / 1000)}\\s?k|${f.budget_usd.toLocaleString("en-US")}|${f.budget_usd}`, "i").test(text) || /\$\s?\d/.test(text))],
   ];
   const found = checks.filter(([, v]) => v != null);
   const grounded = found.filter(([, , ok]) => ok);
   const rationale = found.length ? found.map(([k, v, ok]) => `${k}: “${v}” ${ok ? "appears in the message" : "does NOT appear verbatim in the message"}.`) : ["No name, company, email or budget was extracted (nothing stated, or nothing found)."];
-  const conf = found.length ? 0.2 + 0.8 * (grounded.length / found.length) : 0.5;
-  return { id: "extract", label: "Extract", output: found.length ? `${found.length} field(s): ${found.map(([k]) => k).join(", ")}` : "no fields", confidence: clamp(conf), rationale };
+  const missing = a.category === "spam" ? [] : ([["name", f.name], ["company", f.company]] as const).filter(([, v]) => !v).map(([k]) => k);
+  if (missing.length) rationale.push(`Not found: ${missing.join(", ")}. Check the signature by eye.`);
+  const conf = found.length ? 0.2 + 0.8 * (grounded.length / found.length) - 0.15 * missing.length : 0.5;
+  return { id: "extract", label: "Extract", output: found.length ? `${found.length} field${found.length === 1 ? "" : "s"}: ${found.map(([k]) => k).join(", ")}` : "no fields", confidence: clamp(conf), rationale };
 }
 export function scoreBreakdown(a: Analysis): string[] {
   if (a.category === "spam") return ["Spam always scores 0."];
@@ -53,7 +57,7 @@ function scoreStep(a: Analysis, score: number): TraceStep {
 function draftStep(a: Analysis, mode: Item["mode"], approval: Item["approval"]): TraceStep {
   const r = a.reply, spam = a.category === "spam";
   const checks: [string, boolean][] = spam ? [["marked as no-reply spam", /no reply needed/i.test(r)]] : [
-    ["addresses the sender by name", !a.fields.name || r.includes(a.fields.name.split(" ")[0])], ["has a greeting and sign-off", /^(hi|hello|dear)/i.test(r.trim()) && /(regards|best|thanks|cheers|sincerely)\s*[.!]?\s*$/i.test(r.trim())],
+    ["addresses the sender by name", !a.fields.name || r.includes(a.fields.name.split(" ")[0])], ["has a greeting and sign-off", /^(hi|hello|dear)/i.test(r.trim()) && /(regards|best|thanks|cheers|sincerely)\s*[,.!]?(\s*\n[^\n]{2,40})?\s*$/i.test(r.trim())],
     ["is a sensible length (20-1200 chars)", r.length >= 20 && r.length <= 1200], ["contains no unfilled [placeholders]", !/\[[^\]]+\]|\{\{/.test(r)],
   ];
   const ok = checks.filter(([, v]) => v).length;

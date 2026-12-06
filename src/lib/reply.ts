@@ -1,5 +1,6 @@
 // Reply drafting: tone-aware templates (demo mode, labelled as templates) or an LLM rewrite in own-key mode.
 import { completeChat, streamChat, type LLMConfig, type Msg } from "./llm";
+import { greetingName, SIGN } from "./extract";
 import type { Item } from "./flow";
 
 export const TONES = ["formal", "friendly", "brief"] as const;
@@ -9,9 +10,9 @@ export const TONE_LABEL: Record<Tone, string> = { formal: "Formal", friendly: "F
 export function templateReply(item: Item, tone: Tone): string {
   const a = item.analysis, f = a.fields;
   if (a.category === "spam") return "(No reply needed — flagged as likely spam.)";
-  const first = f.name?.split(" ")[0];
+  const first = greetingName(f.name);
   const hi = tone === "formal" ? (f.name ? `Dear ${f.name},` : "Hello,") : first ? `Hi ${first},` : "Hi there,";
-  const bye = { formal: "Kind regards", friendly: "Best,", brief: "Thanks," }[tone];
+  const bye = `${{ formal: "Kind regards,", friendly: "Best,", brief: "Thanks," }[tone]}\n${SIGN[a.category]}`;
   const topic = f.interest ? f.interest.toLowerCase() : null;
   const when = f.deadline ? ` We've noted your timing (${f.deadline}).` : "";
   const apology = a.signals.sentiment === "negative" || a.signals.urgency === "high";

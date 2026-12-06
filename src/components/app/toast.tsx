@@ -21,7 +21,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={value}>
       {children}
-      <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-3 bottom-3 z-[60] flex flex-col items-center gap-2 sm:left-auto sm:right-4 sm:items-end print:hidden">
+      <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-3 bottom-[calc(8.25rem+env(safe-area-inset-bottom))] z-[60] lg:bottom-3 flex flex-col items-center gap-2 sm:left-auto sm:right-4 sm:items-end print:hidden">
         {list.map((t) => (
           <div key={t.id} className={cn("rise pointer-events-auto flex max-w-sm items-center gap-3 rounded-lg border bg-card px-3 py-2 text-sm shadow-lg", t.tone === "error" ? "border-danger" : "border-border")}>
             {t.tone === "ok" ? <IconCheck className="shrink-0 text-accent" width={16} height={16} /> : <span aria-hidden className="shrink-0 font-bold text-danger">!</span>}

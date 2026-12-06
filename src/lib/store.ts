@@ -3,7 +3,7 @@ import { DEFAULT_STAGES, parseAnalysis, scorePriority, type AuditAction, type It
 import { DEFAULT_RULES, DEFAULT_SLA, MAX_ACTIVITY, MAX_AUDIT, validateStages, type Rule, type Sla } from "./pipeline";
 
 const AUDIT_ACTIONS: string[] = ["approved", "edited", "rejected", "reopened", "draft-changed"];
-export const STORAGE_KEY = "flowpilot:v1";
+export const STORAGE_KEY = "flowpilot:v2";
 export type Delivery = { id: string; at: number; host: string; format: WebhookFormat; itemIds: string[]; status: "sent" | "failed"; attempts: number; error?: string };
 export type Persisted = { v: 1; items: Item[]; stages: StageDef[]; rules: Rule[]; sla: Sla; deliveries: Delivery[]; hookFormat: WebhookFormat };
 export const emptyState = (): Persisted => ({ v: 1, items: [], stages: DEFAULT_STAGES, rules: DEFAULT_RULES, sla: DEFAULT_SLA, deliveries: [], hookFormat: "slack" });

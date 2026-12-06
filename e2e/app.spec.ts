@@ -7,7 +7,7 @@ const PAGES = ["", "inbox", "approvals", "automations", "evals", "analytics", "a
 async function signedIn(page: Page, data: "samples" | "empty" = "samples") {
   await page.goto("/");
   // An already-stored board (here an empty one) is kept by the demo sign-in.
-  if (data === "empty") await page.evaluate(() => localStorage.setItem("flowpilot:v1", JSON.stringify({ v: 1, items: [] })));
+  if (data === "empty") await page.evaluate(() => localStorage.setItem("flowpilot:v2", JSON.stringify({ v: 1, items: [] })));
   await page.getByRole("link", { name: "Open the demo workspace" }).first().click();
   await page.getByRole("button", { name: /Continue as Maya/ }).click();
   await expect(page).toHaveURL(/\/workspace\/$/);
@@ -240,4 +240,33 @@ test("viewer: tone select disabled in item detail; trace rows wrap at 360px", as
   await expect(tone).toBeDisabled();
   const clipped = await page.locator("[data-testid=trace] summary span").evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth + 1).length);
   expect(clipped).toBe(0);
+});
+
+test("phone: first strip and Approve are on screen, competitor column fits", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/");
+  const cell = page.locator("#compare td").nth(1);
+  const box = (await cell.boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(360);
+  await signedIn(page);
+  const strip = (await page.locator(".strip:visible").first().boundingBox())!;
+  expect(strip.y).toBeLessThan(460);
+  await page.goto("/workspace/approvals/");
+  const approve = page.getByRole("button", { name: /^Approve/ }).first();
+  await expect(approve).toBeInViewport({ ratio: 1 });
+  const a = (await approve.boundingBox())!, nav = (await page.getByRole("navigation", { name: "Sections" }).boundingBox())!;
+  expect(a.y + a.height).toBeLessThanOrEqual(nav.y);
+  await page.screenshot({ path: "test-results/phone-clearance.png" });
+});
+
+test("approving the overdue strip stops its clock everywhere", async ({ page }) => {
+  await signedIn(page);
+  const waiting = await num(page, "count-waiting"), late = await num(page, "count-overdue");
+  await page.goto("/workspace/approvals/");
+  await page.getByRole("button", { name: /^Approve/ }).first().click();
+  await page.goto("/workspace/");
+  await expect(page.getByTestId("count-waiting")).toHaveText(String(waiting - 1));
+  await expect(page.getByTestId("count-overdue")).toHaveText(String(late - 1));
+  await expect(page.getByText(`${waiting - 1} open replies`)).toBeVisible();
+  await expect(page.locator(".strip", { has: page.locator(".chip-clear") }).locator(".chip-late")).toHaveCount(0);
 });

@@ -15,14 +15,14 @@ export function Empty({ title, body, action, art }: { title: string; body: strin
     </div>
   );
 }
-export function PageHeader({ title, sub, actions }: { title: string; sub?: string; actions?: ReactNode }) {
+export function PageHeader({ title, sub, actions, compact }: { title: string; sub?: string; actions?: ReactNode; compact?: boolean }) {
   return (
-    <div className="mb-6">
+    <div className={cn("mb-6", compact && "max-sm:mb-3")}>
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0"><h1 className="font-display text-4xl font-bold uppercase leading-none sm:text-5xl">{title}</h1>{sub && <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{sub}</p>}</div>
+        <div className="min-w-0"><h1 className={cn("font-display text-4xl font-bold uppercase leading-none sm:text-5xl", compact && "max-sm:text-3xl")}>{title}</h1>{sub && <p className={cn("mt-2 max-w-2xl text-sm text-muted-foreground", compact && "max-sm:sr-only")}>{sub}</p>}</div>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </div>
-      <div aria-hidden className="runway mt-4 !h-[3px] opacity-80" />
+      <div aria-hidden className={cn("runway mt-4 !h-[3px] opacity-80", compact && "max-sm:mt-2")} />
     </div>
   );
 }

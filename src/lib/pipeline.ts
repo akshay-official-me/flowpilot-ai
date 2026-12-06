@@ -12,9 +12,9 @@ export const stageLabel = (stages: StageDef[], id: string) => stages.find((s) =>
 export type Sla = { high: number; medium: number; low: number };
 export const DEFAULT_SLA: Sla = { high: 4, medium: 24, low: 72 };
 export const slaDueAt = (createdAt: number, urgency: Analysis["signals"]["urgency"], sla: Sla) => createdAt + sla[urgency] * H;
-/** The last stage is the terminal one: items there are never overdue. */
-export const isOverdue = (item: Item, stages: StageDef[], now: number) =>
-  item.dueAt != null && now > item.dueAt && item.stage !== stages[stages.length - 1]?.id;
+/** The reply clock runs only while a draft is undecided and the strip is not in the terminal (last) stage. */
+export const onClock = (item: Item, stages: StageDef[]) => item.dueAt != null && item.approval === "pending" && item.stage !== stages[stages.length - 1]?.id;
+export const isOverdue = (item: Item, stages: StageDef[], now: number) => onClock(item, stages) && now > item.dueAt!;
 export function formatDuration(ms: number): string {
   const m = Math.max(0, Math.round(ms / 60_000));
   if (m < 60) return `${m}m`;
@@ -22,8 +22,9 @@ export function formatDuration(ms: number): string {
   return h < 48 ? `${h}h` : `${Math.floor(h / 24)}d ${h % 24}h`;
 }
 export function dueLabel(item: Item, stages: StageDef[], now: number): string {
-  if (item.dueAt == null) return "No due date";
   if (item.stage === stages[stages.length - 1]?.id) return "Done";
+  if (item.approval !== "pending") return "Clock stopped";
+  if (item.dueAt == null) return "No due date";
   return now > item.dueAt ? `Overdue by ${formatDuration(now - item.dueAt)}` : `Due in ${formatDuration(item.dueAt - now)}`;
 }
 /** <input type="datetime-local"> value <-> epoch ms (local time). */
@@ -83,6 +84,12 @@ export function rejectItem(item: Item, now: number, reason?: string): Item {
   return logActivity(audit({ ...item, approval: "rejected" }, { at: now, action: "rejected", note }), now, `Rejected${note ? `: ${note}` : ""}`);
 }
 export const reopenItem = (item: Item, now: number): Item => (item.approval === "pending" ? item : logActivity(audit({ ...item, approval: "pending" }, { at: now, action: "reopened" }), now, "Sent back to the approval queue"));
+/** Reopen from the board: a strip sitting in the last bay goes back to the first, so its clock runs again (rules then apply). */
+export function sendBack(item: Item, rules: Rule[], stages: StageDef[], now: number): Item {
+  const open = reopenItem(item, now);
+  if (open.stage !== stages[stages.length - 1]?.id) return open;
+  return applyRules(moveItem(open, stages[0].id, stages, now, "reopened"), rules, stages, now);
+}
 /** Any draft change after approval needs a fresh approval. */
 export function draftChanged(item: Item, now: number): Item {
   if (item.approval !== "approved") return item;
@@ -185,6 +192,9 @@ export function applyRules(item: Item, rules: Rule[], stages: StageDef[], now: n
   let out = item;
   for (const r of rules) {
     if (!r.enabled || !ruleMatches(r, out)) continue;
+    // Stage rules only ever move work forward, and never pull a spam or rejected strip back.
+    const at = (id: string) => stages.findIndex((s) => s.id === id);
+    if (r.action === "stage" && (out.approval === "rejected" || at(r.target) <= at(out.stage))) continue;
     const why = `rule “${r.name}”`;
     out = r.action === "stage" ? moveItem(out, r.target, stages, now, why) : r.action === "tag" ? addTag(out, r.target, now, why) : assign(out, r.target, now, why);
   }

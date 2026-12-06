@@ -69,7 +69,7 @@ describe("webhook", () => {
     expect((webhookPayload(it, "slack") as { text: string }).text).toContain("&lt;!channel&gt; hi &amp; bye");
   });
   it("heuristic urgency ignores download/countdown", () => {
-    expect(heuristicAnalyze({ id: "z", source: "lead", text: "Please send the download link" }).signals.urgency).toBe("medium");
+    expect(heuristicAnalyze({ id: "z", source: "lead", text: "Please send the download link" }).signals.urgency).toBe("low");
   });
   it("builds slack and generic payloads", () => {
     expect((webhookPayload(items(), "slack") as { text: string }).text).toContain("Maria Keller");

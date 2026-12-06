@@ -21,25 +21,26 @@ function QueueCard({ item, stages, now, readOnly, onApprove, onReject }: { item:
   const [reason, setReason] = useState("");
   const changed = draft.trim() !== item.analysis.reply && draft.trim() !== "";
   return (
-    <article className="rise overflow-hidden rounded-xl border border-border bg-card" data-testid="queue-card" aria-labelledby={`q-${id}`}>
-      <div className="strip !rounded-none !border-0 !border-b !shadow-none hover:!transform-none" style={{ ["--cat" as string]: catColor(item.analysis.category) }}>
+    <article className="overflow-hidden rounded-xl border border-border bg-card" data-testid="queue-card" aria-labelledby={`q-${id}`}>
+      <div className="strip rise !rounded-none !border-0 !border-b !shadow-none hover:!transform-none" style={{ ["--cat" as string]: catColor(item.analysis.category) }}>
         <span aria-hidden className="holder !rounded-none" />
         <span className="score-block" data-band={priorityLabel(item.score)}><span className="score-n">{item.score}</span><span className="score-l">{priorityLabel(item.score)}</span></span>
         <div className="min-w-0 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2"><h2 id={`q-${id}`} className="font-display text-2xl font-bold uppercase leading-none">{who(item)}</h2><Badge>{item.mode === "recorded" ? "Recorded demo result" : item.mode === "heuristic" ? "Keyword heuristic" : "AI result"}</Badge></div>
-          <p className="mt-1 text-sm text-muted-foreground">{item.analysis.summary}</p>
+          <p className="mt-1 text-sm text-muted-foreground max-sm:line-clamp-2">{item.analysis.summary}</p>
           <p className="mt-1.5 flex flex-wrap gap-1.5"><span className="chip">{CAT_LABEL[item.analysis.category]}</span><span className={cn("chip", isOverdue(item, stages, now) && "chip-late")}>{dueLabel(item, stages, now)}</span></p>
         </div>
       </div>
-      <div className="grid gap-4 p-4 xl:grid-cols-2 [&>*]:min-w-0">
-        <div><h3 className="kicker">What arrived</h3><pre tabIndex={0} aria-label="Original message" className="mt-1 max-h-60 overflow-auto whitespace-pre-wrap rounded-lg bg-muted p-3 font-mono text-[11.5px] leading-relaxed">{item.lead.text}</pre></div>
+      <div className="grid gap-3 p-3 sm:gap-4 sm:p-4 xl:grid-cols-2 [&>*]:min-w-0">
+        <div><h3 className="kicker">What arrived</h3><pre tabIndex={0} aria-label="Original message" className="mt-1 max-h-36 overflow-auto sm:max-h-60 whitespace-pre-wrap rounded-lg bg-muted p-3 font-mono text-[11.5px] leading-relaxed">{item.lead.text}</pre></div>
         <div className="flex flex-col"><label htmlFor={`draft-${id}`} className="kicker">Draft reply (editable)</label><textarea id={`draft-${id}`} readOnly={readOnly} value={draft} onChange={(e) => setDraft(e.target.value)} rows={9} maxLength={2000} className={`${field} mt-1 flex-1`} /></div>
       </div>
-      <div className="flex flex-wrap items-center gap-2 border-y border-dashed border-border bg-bay px-4 py-3">
-        <Button onClick={() => onApprove(id, changed ? draft : undefined)} disabled={!draft.trim() || readOnly} className="!bg-accent !text-background">{changed ? "Approve edited draft" : "Approve for send"} ✓</Button>
+      {/* On phones the two calls stay pinned above the section bar, so a decision never needs scrolling. */}
+      <div data-testid="decide-bar" className="flex items-center gap-2 border-y border-dashed border-border bg-bay px-3 py-2 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-lg:z-20 max-lg:border-t-2 max-lg:border-solid max-lg:border-t-foreground sm:px-4 sm:py-3">
+        <Button onClick={() => onApprove(id, changed ? draft : undefined)} disabled={!draft.trim() || readOnly} className="whitespace-nowrap !bg-accent !text-background max-lg:order-last"><span>Approve<span className="max-sm:sr-only">{changed ? " edited draft" : " for send"}</span></span> ✓</Button>
         <label htmlFor={`why-${id}`} className="sr-only">Reason for rejecting (optional)</label>
-        <input id={`why-${id}`} value={reason} disabled={readOnly} onChange={(e) => setReason(e.target.value)} maxLength={200} placeholder="Reason to reject (optional)" className={cn(field, "!w-auto flex-1 basis-44")} />
-        <Button variant="outline" disabled={readOnly} onClick={() => onReject(id, reason)}>Reject</Button>
+        <input id={`why-${id}`} value={reason} disabled={readOnly} onChange={(e) => setReason(e.target.value)} maxLength={200} placeholder="Reason (optional)" className={cn(field, "!w-auto min-w-0 flex-1")} />
+        <Button variant="outline" className="max-lg:order-first" disabled={readOnly} onClick={() => onReject(id, reason)}>Reject</Button>
       </div>
       <div className="p-4"><TraceView item={item} heading="h3" /></div>
     </article>
@@ -60,24 +61,24 @@ export function ApprovalsView({ items, stages, now, readOnly, onApprove, onRejec
     fn();
   };
   return (
-    <div className="space-y-5">
-      <div className="console-bar flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3">
-        <p role="status" className="font-display text-xl font-semibold uppercase" data-testid="queue-count">{pending.length} waiting, {approved} approved, {decided.length - approved} rejected</p>
-        {stamp ? <p key={stamp.n} className="flex items-center gap-3 text-sm"><span className={cn("stamp text-base", stamp.ok ? "!text-[#52dca2]" : "!text-[#ff958d]")}>{stamp.ok ? "Cleared" : "Held"}</span>{stamp.text}</p> : <p className="text-sm text-console-mute">Nothing is exported or sent until a person approves it.</p>}
+    <div className="space-y-3 max-lg:pb-14 sm:space-y-5">
+      <div className="console-bar flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl px-3 py-2 sm:px-4 sm:py-3">
+        <p role="status" className="font-display text-base font-semibold uppercase sm:text-xl" data-testid="queue-count">{pending.length} waiting, {approved} approved, {decided.length - approved} rejected</p>
+        {stamp ? <p key={stamp.n} className="flex items-center gap-3 text-sm"><span className={cn("stamp text-base", stamp.ok ? "!text-[#52dca2]" : "!text-[#ff958d]")}>{stamp.ok ? "Cleared" : "Held"}</span>{stamp.text}</p> : <p className="text-sm text-console-mute max-sm:hidden">Nothing is exported or sent until a person approves it.</p>}
       </div>
       {!items.length && <div className="space-y-3 rounded-xl border-2 border-dashed border-border bg-bay p-8 text-center text-sm text-muted-foreground"><p>No messages yet. Load the samples or add your own, and each draft will wait here for your decision.</p>{onLoad && <Button onClick={onLoad}>Load sample inbox</Button>}</div>}
       {!!items.length && !pending.length && <div className="radar-grid rounded-xl border-2 border-dashed border-border bg-bay p-10 text-center" data-testid="queue-empty"><span className="stamp text-3xl">All clear</span><p className="mt-4 text-sm text-muted-foreground">The queue is empty: every message has a decision.</p></div>}
       {current && (
         <div className="grid items-start gap-4 lg:grid-cols-[19rem_minmax(0,1fr)] [&>*]:min-w-0">
           <section aria-labelledby="hold-h" className="rounded-xl bg-bay p-2">
-            <h2 id="hold-h" className="font-display px-1 pb-2 text-lg font-semibold uppercase">Holding short <span className="num">{pending.length}</span></h2>
+            <h2 id="hold-h" className="font-display px-1 pb-1 text-base font-semibold uppercase sm:pb-2 sm:text-lg">Holding short <span className="num">{pending.length}</span></h2>
             <ol className="flex gap-2 overflow-x-auto p-1 lg:max-h-[44rem] lg:flex-col lg:overflow-y-auto">
               {pending.map((i) => (
-                <li key={i.lead.id} className="strip shrink-0 max-lg:w-64 hover:!transform-none data-[on=true]:!transform-none" data-on={i.lead.id === current.lead.id} style={{ ["--cat" as string]: catColor(i.analysis.category) }}>
+                <li key={i.lead.id} className="strip shrink-0 max-lg:w-56 hover:!transform-none data-[on=true]:!transform-none" data-on={i.lead.id === current.lead.id} style={{ ["--cat" as string]: catColor(i.analysis.category) }}>
                   <span aria-hidden className="holder" /><span className="score-block" data-band={priorityLabel(i.score)}><span className="score-n !text-2xl">{i.score}</span></span>
                   <button type="button" aria-current={i.lead.id === current.lead.id} onClick={() => setPick(i.lead.id)} className="min-h-14 min-w-0 px-2.5 py-2 text-left">
                     <span className="font-display block truncate text-base font-semibold uppercase leading-tight">{who(i)}</span>
-                    <span className="mt-1 flex items-center justify-between gap-2"><span className={cn("truncate font-mono text-[10.5px]", isOverdue(i, stages, now) ? "font-semibold text-danger" : "text-muted-foreground")}>{dueLabel(i, stages, now)}</span><TraceTicks item={i} /></span>
+                    <span className="mt-1 flex items-center justify-between gap-2"><span className={cn("truncate font-mono text-[10.5px]", isOverdue(i, stages, now) ? "font-semibold text-danger" : "text-muted-foreground")}>{dueLabel(i, stages, now)}</span><span className="max-sm:hidden"><TraceTicks item={i} /></span></span>
                   </button>
                 </li>
               ))}

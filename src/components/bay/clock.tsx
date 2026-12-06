@@ -1,10 +1,11 @@
 "use client";
 import { cn } from "@/lib/cn";
 import type { Item, StageDef } from "@/lib/flow";
-import { dueLabel, isOverdue } from "@/lib/pipeline";
+import { dueLabel, isOverdue, onClock } from "@/lib/pipeline";
 import { catColor, nameOf } from "./cat";
 
 const H = 3_600_000, NOW = 24;
+const initials = (name: string | null) => (name ?? "").replace(/^(?:Dr|Mr|Mrs|Ms|Mx|Prof)\.? /, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?";
 /** Square-root scale on both sides of "now", so the next few hours get the most room. */
 export const clockX = (msFromNow: number) => {
   const h = msFromNow / H;
@@ -14,7 +15,7 @@ const TICKS: [number, string, boolean][] = [[-4, "−4h", true], [0, "Now", fals
 
 /** Every open reply plotted by when it is due. Late ones sit left of the runway line. */
 export function ResponseClock({ items, stages, now, cursor, onOpen }: { items: Item[]; stages: StageDef[]; now: number; cursor: string | null; onOpen: (id: string) => void }) {
-  const open = items.filter((i) => i.dueAt != null && i.stage !== stages[stages.length - 1]?.id).map((i) => ({ i, x: clockX(i.dueAt! - now) })).sort((a, b) => a.x - b.x);
+  const open = items.filter((i) => onClock(i, stages)).map((i) => ({ i, x: clockX(i.dueAt! - now) })).sort((a, b) => a.x - b.x);
   const lanes: number[] = [];
   const placed = open.map((o) => {
     let lane = lanes.findIndex((last) => o.x - last >= 9.5);
@@ -39,7 +40,7 @@ export function ResponseClock({ items, stages, now, cursor, onOpen }: { items: I
             const label = `${nameOf(i.analysis.fields.name)}, score ${i.score}, ${dueLabel(i, stages, now).toLowerCase()}`;
             return (
               <li key={i.lead.id}>
-                <button type="button" onClick={() => onOpen(i.lead.id)} aria-label={`Open ${label}`} title={label} className={cn("num absolute grid h-6 w-7 -translate-x-1/2 place-items-center rounded-[2px] border-b-[3px] bg-[#f4f8fb] text-[15px] font-bold leading-none text-[#0d1b27] hover:z-10 hover:scale-125", cursor === i.lead.id && "z-10 scale-125 ring-2 ring-[#ffc14a]")} style={{ left: `${x}%`, top: 6 + lane * 30, borderBottomColor: catColor(i.analysis.category) }}>{i.score}</button>
+                <button type="button" onClick={() => onOpen(i.lead.id)} aria-label={`Open ${label}`} title={label} className={cn("num absolute grid h-6 w-7 -translate-x-1/2 place-items-center rounded-[2px] border-b-[3px] bg-[#f4f8fb] text-[15px] font-bold leading-none text-[#0d1b27] hover:z-10 hover:scale-125", cursor === i.lead.id && "z-10 scale-125 ring-2 ring-[#ffc14a]")} style={{ left: `${x}%`, top: 6 + lane * 30, borderBottomColor: catColor(i.analysis.category) }}>{initials(i.analysis.fields.name)}</button>
               </li>
             );
           })}</ul>

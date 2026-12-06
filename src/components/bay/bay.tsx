@@ -73,16 +73,16 @@ export function Bay() {
   const openItem = items.find((i) => i.lead.id === openId);
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="flex flex-wrap items-end gap-x-4 gap-y-2 sm:gap-x-6">
-          <h1 className="font-display text-4xl font-bold uppercase leading-none sm:text-5xl">Strip bay</h1>
-          <dl className="flex flex-wrap items-end gap-x-5 gap-y-1">{readout.map(([l, n, c, id]) => <div key={id} className="flex items-baseline gap-1.5"><dt className="kicker order-2">{l}</dt><dd data-testid={id} className={cn("num text-3xl font-bold leading-none", c)}>{n}</dd></div>)}</dl>
+    <div className="flex flex-col gap-3 sm:gap-4 [&>*]:min-w-0">
+      <div className="relative flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:items-end sm:gap-x-6 sm:gap-y-3">
+        <div className="contents sm:flex sm:flex-wrap sm:items-end sm:gap-x-6 sm:gap-y-2">
+          <h1 className="font-display text-3xl font-bold uppercase leading-none sm:text-5xl">Strip bay</h1>
+          <dl className="flex flex-wrap items-end gap-x-4 gap-y-1 max-sm:order-last max-sm:w-full sm:gap-x-5">{readout.map(([l, n, c, id]) => <div key={id} className="flex items-baseline gap-1.5"><dt className="kicker order-2 max-sm:!tracking-normal">{l}</dt><dd data-testid={id} className={cn("num text-2xl font-bold leading-none sm:text-3xl", c)}>{n}</dd></div>)}</dl>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <SetupPill />
-          {waiting > 0 && <Link href="/workspace/approvals/" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-lg border border-border bg-card px-4 text-sm font-semibold hover:border-foreground/40">Open clearance →</Link>}
-          {can ? <Button onClick={() => setAdd(true)}>+ Add messages</Button> : <p className="text-sm text-muted-foreground">Viewer: read only</p>}
+          {waiting > 0 && <Link href="/workspace/approvals/" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-lg border border-border bg-card px-4 text-sm font-semibold hover:border-foreground/40 max-sm:hidden">Open clearance →</Link>}
+          {can ? <Button onClick={() => setAdd(true)} className="whitespace-nowrap"><span>+ Add<span className="max-sm:sr-only">{" "}messages</span></span></Button> : <p className="text-sm text-muted-foreground">Viewer: read only</p>}
         </div>
       </div>
 
@@ -94,7 +94,8 @@ export function Bay() {
           {can && <div className="mt-5 flex flex-wrap justify-center gap-2"><Button onClick={() => void w.loadSamples()} disabled={w.busy}>Load sample inbox</Button><Button variant="outline" onClick={() => setAdd(true)}>Add your own</Button></div>}
         </div>
       ) : (<>
-        <ResponseClock items={visible} stages={stages} now={now} cursor={cursor} onOpen={open} />
+        {/* On phones the strips come first; the clock follows the bay. */}
+        <div className="max-md:order-last"><ResponseClock items={visible} stages={stages} now={now} cursor={cursor} onOpen={open} /></div>
         <Toolbar total={items.length} shown={visible.length} stages={stages} tags={allTags(items)} filters={filters} setFilters={setFilters} sort={sort} setSort={setSort} onSelectAll={() => setChecked(new Set(visible.map((i) => i.lead.id)))} />
         {checked.size > 0 && <div className="sticky top-[4.5rem] z-20"><BulkBar n={checked.size} stages={stages} readOnly={!can} onMove={(s) => move([...checked], s)} onTag={(t) => { if (can) b.mutate([...checked], (i, tm) => addTag(i, t, tm)); }}
           onDelete={() => { if (!can) return; const n = checked.size; b.remove([...checked]); setChecked(new Set()); setCursor(null); toast(`Deleted ${n} item(s).`); }} onExport={(f) => w.exportItems(f, scope)} onClear={() => setChecked(new Set())} /></div>}
@@ -109,7 +110,7 @@ export function Bay() {
                 <section key={st.id} aria-labelledby={`col-${st.id}`} onDragOver={(e) => { if (can) { e.preventDefault(); setOver(st.id); } }} onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setOver(null); }}
                   onDrop={(e) => { e.preventDefault(); setOver(null); const id = e.dataTransfer.getData("text/plain"); if (items.some((i) => i.lead.id === id)) move(checked.has(id) ? [...checked] : [id], st.id); }}
                   className={cn("min-w-0 rounded-xl bg-bay p-2 outline-2 outline-transparent transition-[outline-color] md:block", mobileTab !== st.id && "hidden", over === st.id && "!outline-primary")}>
-                  <h2 id={`col-${st.id}`} className="font-display flex items-center gap-2 px-1 pb-2 pt-0.5 text-lg font-semibold uppercase tracking-wide"><span aria-hidden className="num rounded-sm bg-foreground px-1.5 text-sm leading-5 text-background">{String(k + 1).padStart(2, "0")}</span>{st.label}<span className="num ml-auto text-2xl font-bold leading-none" data-testid={`bay-count-${st.id}`}>{col.length}</span></h2>
+                  <h2 id={`col-${st.id}`} className="font-display flex items-center gap-2 px-1 pb-2 pt-0.5 text-lg font-semibold uppercase tracking-wide max-md:sr-only"><span aria-hidden className="num rounded-sm bg-foreground px-1.5 text-sm leading-5 text-background">{String(k + 1).padStart(2, "0")}</span>{st.label}<span className="num ml-auto text-2xl font-bold leading-none" data-testid={`bay-count-${st.id}`}>{col.length}</span></h2>
                   {col.length ? <ul className="space-y-2">{col.map((i) => <Strip key={i.lead.id} item={i} stages={stages} now={now} on={cursor === i.lead.id} checked={checked.has(i.lead.id)} canDrag={can} onOpen={open} onToggle={toggle} />)}</ul>
                     : <p className="rounded-lg border border-dashed border-border px-3 py-6 text-center text-xs text-muted-foreground">{can ? "Drop a strip here" : "Nothing in this bay"}</p>}
                 </section>

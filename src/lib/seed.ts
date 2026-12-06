@@ -24,11 +24,11 @@ const SUMMARIES: Record<string, string> = {
 };
 const first = (t: string) => { const s = t.replace(/\s+/g, " ").replace(/^(hi|hello|hey)[^.!?]{0,20}[.!?,]\s*/i, "").replace(/^./, (c) => c.toUpperCase()); const m = s.match(/^.{20,110}?[.!?](?=\s|$)/); return m ? m[0] : `${s.slice(0, 96).replace(/\s+\S*$/, "")}…`; };
 
-/** [hours since arrival, stage index, decision] for each seeded message, in order. */
+/** [hours since arrival, stage index once approved, decision] for each seeded message, in order. */
 const PLAN: [number, number, "approved" | "rejected" | null][] = [
   [2, 0, null], [9, 1, null], [6, 0, null], [30, 3, "rejected"], [20, 0, null], [100, 3, "approved"],
   [3, 0, null], [26, 2, "approved"], [50, 3, "approved"], [14, 1, null], [140, 3, "approved"], [5, 1, null], [75, 2, "approved"], [170, 3, "approved"],
-  [1, 0, null], [40, 2, "approved"], [200, 3, "approved"], [11, 1, null], [230, 3, "approved"], [60, 2, "approved"], [260, 3, "approved"], [300, 3, "rejected"],
+  [1, 0, null], [40, 2, "approved"], [200, 3, "approved"], [11, 1, null], [230, 3, "approved"], [60, 2, "approved"], [260, 3, "approved"], [300, 3, "approved"],
 ];
 
 export function demoBoard(now: number): Persisted {
@@ -43,13 +43,15 @@ export function demoBoard(now: number): Persisted {
     let it = makeItem(lead, analysis, scorePriority(analysis), recorded || SUMMARIES[lead.id] ? "recorded" : "heuristic", { now: at, ageHours: 0, sla: DEFAULT_SLA });
     it = applyRules(it, DEFAULT_RULES, stages, at);
     const later = at + Math.min(age, 2) * H * 0.5;
-    it = moveItem(it, stages[stage].id, stages, later);
-    if (decision === "approved") it = approveItem(it, later);
-    if (decision === "rejected") it = rejectItem(it, later, "Not worth a reply");
-    // Open work is mostly inside its SLA; a couple of cards are deliberately late so the warning state is visible.
-    if (!decision) it = { ...it, dueAt: now + (k === 1 || k === 9 ? -(2 + (k % 3)) : 3 + ((k * 7) % 40)) * H };
-    // A decided message has no reply clock any more, so it can never count as late.
-    if (decision) it = { ...it, dueAt: null };
+    // The seeded board obeys its own rules: spam is rejected and closed; undecided work sits in New unless the
+    // hot-lead rule has qualified it; only approved replies reach Replied or Closed.
+    const spam = analysis.category === "spam";
+    const verdict = spam ? "rejected" : decision;
+    if (verdict) it = moveItem(it, stages[verdict === "rejected" ? 3 : Math.max(2, stage)].id, stages, later);
+    if (verdict === "approved") it = approveItem(it, later);
+    if (verdict === "rejected") it = rejectItem(it, later, spam ? "Spam: no reply" : "Not worth a reply");
+    // Open work is mostly inside its reply time; a couple of strips are deliberately late so the warning state is visible.
+    if (!verdict) it = { ...it, dueAt: now + (k === 1 || k === 9 ? -(2 + (k % 3)) : 3 + ((k * 7) % 40)) * H };
     return { ...it, assignee: k % 4 === 3 ? null : SEED_USERS[k % 3] };
   });
   return { ...emptyState(), items };

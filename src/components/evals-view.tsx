@@ -31,7 +31,7 @@ export function EvalsView({ config }: { config: LLMConfig | null }) {
         <h2 className="text-sm font-semibold">Eval panel</h2>
         <p className="text-xs text-muted-foreground">Runs the classify and extract steps over {LABELLED.length} hand-labelled, fictional messages and compares each answer with the label. In demo mode this tests the keyword heuristic, not the pre-recorded sample answers (those would score 100% by construction). With your own key it makes {LABELLED.length} calls to your model, billed by your provider.</p>
         <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={() => void go()} disabled={running} className="!shrink !whitespace-normal">{running ? `Running ${prog[0]}/${prog[1]}…` : `Run eval (${engine})`}</Button>
+          <Button onClick={() => void go()} disabled={running} className="!shrink !whitespace-normal">{running ? `Running ${prog[0]}/${prog[1]}…` : config ? "Run eval with your model" : "Run eval"}</Button>
           {running && <Button variant="outline" onClick={() => ctl.current?.abort()}>Cancel</Button>}
         </div>
         {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
