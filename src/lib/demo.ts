@@ -18,7 +18,10 @@ export function heuristicAnalyze(lead: Lead): Analysis {
   const sig = readSignature(t);
   const fromHdr = t.match(/^From:\s*"?(\p{Lu}[\p{L}.'’ -]{1,40}?)"?\s*(?:<|$)/mu)?.[1]?.trim();
   const name = sig.name ?? fromHdr ?? null;
-  const positive = /(thanks|thank you|great|love|excited|appreciate|looking forward)/.test(l);
+  // A polite sign-off under a fault report is not a mood: "Thanks," after "the export is broken" is not praise.
+  const said = l.replace(/\n\s*(?:thanks|thank you|many thanks|cheers|best|best regards|kind regards|regards|sincerely)\s*[,!.]?\s*(?:\n[\s\S]*)?$/, "");
+  const fault = /(not working|broken|\berror|\bfail|charged twice|\boutage|\bis down\b)/.test(said);
+  const positive = /(thanks|thank you|great|love|excited|appreciate|looking forward)/.test(fault ? said : l);
   const negative = /(angry|unacceptable|frustrat|terrible|disappointed|still not|third time)/.test(l);
   const base: Omit<Analysis, "reply"> = {
     category,

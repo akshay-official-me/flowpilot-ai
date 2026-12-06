@@ -40,7 +40,7 @@ export function demoBoard(now: number): Persisted {
     const recorded = d.mode === "recorded";
     const analysis = recorded ? d.analysis : { ...d.analysis, summary: SUMMARIES[lead.id] ?? first(lead.text) };
     const at = now - age * H;
-    let it = makeItem(lead, analysis, scorePriority(analysis), recorded || SUMMARIES[lead.id] ? "recorded" : "heuristic", { now: at, ageHours: 0, sla: DEFAULT_SLA });
+    let it = makeItem(lead, analysis, scorePriority(analysis), d.mode, { now: at, ageHours: 0, sla: DEFAULT_SLA });
     it = applyRules(it, DEFAULT_RULES, stages, at);
     const later = at + Math.min(age, 2) * H * 0.5;
     // The seeded board obeys its own rules: spam is rejected and closed; undecided work sits in New unless the

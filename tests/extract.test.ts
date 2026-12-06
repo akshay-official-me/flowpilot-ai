@@ -17,6 +17,7 @@ describe("reading a signature", () => {
     const a = read("d-sup-4");
     expect(a.fields).toMatchObject({ name: "Liam O'Connor", company: "Harbor Foods", deadline: "Friday", interest: "Export error" });
     expect(a.signals.urgency).toBe("medium");
+    expect(a.signals.sentiment).toBe("neutral");
     expect(a.reply).toMatch(/^Hi Liam,/);
     expect(a.reply).toContain("export error");
     expect(a.reply).toContain("Friday");
@@ -74,6 +75,9 @@ describe("the seeded board obeys its own rules", () => {
     expect(isOverdue(sendBack(done, [], DEFAULT_STAGES, NOW), DEFAULT_STAGES, NOW)).toBe(true);
     const closed = items.find((i) => i.stage === "closed" && i.approval === "approved")!;
     expect(sendBack(closed, [], DEFAULT_STAGES, NOW).stage).toBe("new");
+  });
+  it("labels only the pre-recorded samples as recorded", () => {
+    for (const i of items) expect(i.mode, i.lead.id).toBe(/^s\d$/.test(i.lead.id) ? "recorded" : "heuristic");
   });
   it("recorded samples sign off with a team", () => {
     for (const l of ["s1", "s2", "s3", "s5", "s6"]) expect(demoAnalyze({ id: l, source: "lead", text: "" }).analysis.reply).toMatch(/team$/);
