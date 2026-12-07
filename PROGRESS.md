@@ -13,3 +13,4 @@ Earlier (v1-v3, 1 Dec): classify/extract/score/draft engine, approvals+audit, ev
 - 1 Dec: QA fixes D2-D7,D9 deployed (013ec79). D1 not reproducible (e2e passes local+live). D8 not verified.
 - QA round 3 fixed: kicker spacing, trace rows wrap, wizard shows real message count, tone select disabled for viewers (e2e added).
 - 7 Dec: fixed an occasional hydration error on load (React #418) that also dropped saved dark mode: theme script moved out of a hand-written <head>, ThemeKeeper re-applies the theme, two e2e tests added.
+- 7 Dec: 20f6f12 broke the live page (new Function is blocked by the CSP and the test server did not send it). Replaced with plain code; e2e now serves out/ with public/_headers.

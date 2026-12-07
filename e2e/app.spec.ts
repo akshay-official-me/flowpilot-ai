@@ -291,14 +291,17 @@ test("saved dark mode survives repeated reloads with no script errors", async ({
   test.setTimeout(90_000);
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   await page.addInitScript(() => localStorage.setItem("theme", "dark"));
-  await page.goto("/");
+  const first = await page.goto("/");
+  expect(first?.headers()["content-security-policy"]).toContain("script-src"); // tested under the live policy
   for (let i = 0; i < 40; i++) {
     await page.reload();
     await page.waitForTimeout(100);
+    expect(errors).toEqual([]);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Every message gets a strip.");
     await expect(page.locator("html")).toHaveClass(/\bdark\b/);
   }
-  expect(errors).toEqual([]);
 });
 
 test("dark mode stays even when React has to re-render the page", async ({ page }) => {
@@ -312,5 +315,7 @@ test("dark mode stays even when React has to re-render the page", async ({ page 
   await page.goto("/");
   await expect.poll(() => errors.length).toBeGreaterThan(0); // the forced mismatch really happened
   await expect(page.getByRole("link", { name: "Try the demo", exact: true })).toBeVisible();
+  await page.waitForTimeout(500);
   await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+  expect(errors.filter((e) => !e.includes("#418"))).toEqual([]); // only the mismatch we forced
 });
