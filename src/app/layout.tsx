@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Azeret_Mono, Barlow, Barlow_Condensed } from "next/font/google";
 import { AISettingsProvider } from "@/lib/ai-settings";
-import { themeInitScript } from "@/components/kit/theme-toggle";
+import { ThemeKeeper, themeInitScript } from "@/components/kit/theme-toggle";
 import "./globals.css";
 
 const display = Barlow_Condensed({ variable: "--font-condensed", subsets: ["latin"], weight: ["500", "600", "700"] });
@@ -31,8 +31,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${code.variable} h-full antialiased`} suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeInitScript }} /></head>
-      <body className="flex min-h-full flex-col"><AISettingsProvider>{children}</AISettingsProvider></body>
+      <body className="flex min-h-full flex-col">
+        {/* Keep this in <body>: a hand-written <head> here made React hydrate <body> from inside <head> on some loads. */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <ThemeKeeper />
+        <AISettingsProvider>{children}</AISettingsProvider>
+      </body>
     </html>
   );
 }

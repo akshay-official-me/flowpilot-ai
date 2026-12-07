@@ -286,3 +286,31 @@ for (const [width, height] of [[1280, 663], [360, 700]] as const) {
     if (width >= 1280) expect(box.y + box.height).toBeLessThanOrEqual(bar.y + 1);
   });
 }
+
+test("saved dark mode survives repeated reloads with no script errors", async ({ page }) => {
+  test.setTimeout(90_000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+  await page.goto("/");
+  for (let i = 0; i < 40; i++) {
+    await page.reload();
+    await page.waitForTimeout(100);
+    await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+  }
+  expect(errors).toEqual([]);
+});
+
+test("dark mode stays even when React has to re-render the page", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+  await page.route(/:4373\/$/, async (route) => {
+    const res = await route.fetch();
+    await route.fulfill({ response: res, body: (await res.text()).replace(">Try the demo</a>", ">Try the demo now</a>") });
+  });
+  await page.goto("/");
+  await expect.poll(() => errors.length).toBeGreaterThan(0); // the forced mismatch really happened
+  await expect(page.getByRole("link", { name: "Try the demo", exact: true })).toBeVisible();
+  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+});
