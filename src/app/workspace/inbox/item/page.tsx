@@ -25,8 +25,8 @@ function Inner() {
   };
   void b;
   return (
-    <div className="space-y-5">
-      <PageHeader title="Strip record" sub={`${CAT_LABEL[it.analysis.category] ?? it.analysis.category} · from the ${it.lead.source === "support" ? "support inbox" : "enquiry form"}`} actions={<><button type="button" disabled={busy} onClick={() => void share()} className="min-h-11 rounded-lg border border-foreground/25 bg-card px-3 text-sm font-medium hover:bg-muted">Copy share link</button><button type="button" onClick={() => window.print()} className="min-h-11 rounded-lg border border-foreground/25 bg-card px-3 text-sm font-medium hover:bg-muted">Print / save PDF</button></>} />
+    <div className="space-y-2">
+      <PageHeader compact title="Strip record" sub={`${CAT_LABEL[it.analysis.category] ?? it.analysis.category} · from the ${it.lead.source === "support" ? "support inbox" : "enquiry form"}`} actions={<><button type="button" disabled={busy} onClick={() => void share()} className="min-h-11 rounded-lg border border-foreground/25 bg-card px-3 text-sm font-medium hover:bg-muted">Copy share link</button><button type="button" onClick={() => window.print()} className="min-h-11 rounded-lg border border-foreground/25 bg-card px-3 text-sm font-medium hover:bg-muted">Print / save PDF</button></>} />
       <ItemDetail id={id} onClose={() => router.push("/workspace/")} />
     </div>
   );

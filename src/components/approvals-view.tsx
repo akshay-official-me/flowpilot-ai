@@ -4,6 +4,7 @@ import { CAT_LABEL, catColor } from "@/components/bay/cat";
 import { TraceTicks } from "@/components/bay/strip";
 import { TraceView } from "@/components/trace-view";
 import { Badge, Button, field } from "@/components/kit/ui";
+import { DraftBox } from "@/components/kit/draft-box";
 import { cn } from "@/lib/cn";
 import { priorityLabel, type Item, type StageDef } from "@/lib/flow";
 import { dueLabel, isOverdue, pendingItems, sortItems } from "@/lib/pipeline";
@@ -31,12 +32,12 @@ function QueueCard({ item, stages, now, readOnly, onApprove, onReject }: { item:
           <p className="mt-1.5 flex flex-wrap gap-1.5"><span className="chip">{CAT_LABEL[item.analysis.category]}</span><span className={cn("chip", isOverdue(item, stages, now) && "chip-late")}>{dueLabel(item, stages, now)}</span></p>
         </div>
       </div>
-      <div className="grid gap-3 p-3 sm:gap-4 sm:p-4 xl:grid-cols-2 [&>*]:min-w-0">
-        <div><h3 className="kicker">What arrived</h3><pre tabIndex={0} aria-label="Original message" className="mt-1 max-h-36 overflow-auto sm:max-h-60 whitespace-pre-wrap rounded-lg bg-muted p-3 font-mono text-[11.5px] leading-relaxed">{item.lead.text}</pre></div>
-        <div className="flex flex-col"><label htmlFor={`draft-${id}`} className="kicker">Draft reply (editable)</label><textarea id={`draft-${id}`} readOnly={readOnly} value={draft} onChange={(e) => setDraft(e.target.value)} rows={9} maxLength={2000} className={`${field} mt-1 flex-1`} /></div>
+      <div className="grid items-start gap-3 p-3 sm:gap-4 sm:p-4 xl:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] [&>*]:min-w-0">
+        <div><h3 className="kicker">What arrived</h3><pre tabIndex={0} aria-label="Original message" className="mt-1 max-h-72 overflow-auto whitespace-pre-wrap rounded-lg bg-muted p-3 font-mono text-[11.5px] leading-relaxed">{item.lead.text}</pre></div>
+        <div className="flex flex-col"><label htmlFor={`draft-${id}`} className="kicker">Draft reply (editable)</label><DraftBox id={`draft-${id}`} readOnly={readOnly} value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={2000} className={`${field} mt-1`} /></div>
       </div>
       {/* On phones the two calls stay pinned above the section bar, so a decision never needs scrolling. */}
-      <div data-testid="decide-bar" className="flex items-center gap-2 border-y border-dashed border-border bg-bay px-3 py-2 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-lg:z-20 max-lg:border-t-2 max-lg:border-solid max-lg:border-t-foreground sm:px-4 sm:py-3">
+      <div data-testid="decide-bar" className="flex items-center gap-2 border-y border-dashed border-border bg-bay px-3 py-2 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-lg:z-20 max-lg:border-t-2 max-lg:border-solid max-lg:border-t-foreground sm:px-4 lg:sticky lg:bottom-0 lg:z-10">
         <Button onClick={() => onApprove(id, changed ? draft : undefined)} disabled={!draft.trim() || readOnly} className="whitespace-nowrap !bg-accent !text-background max-lg:order-last"><span>Approve<span className="max-sm:sr-only">{changed ? " edited draft" : " for send"}</span></span> ✓</Button>
         <label htmlFor={`why-${id}`} className="sr-only">Reason for rejecting (optional)</label>
         <input id={`why-${id}`} value={reason} disabled={readOnly} onChange={(e) => setReason(e.target.value)} maxLength={200} placeholder="Reason (optional)" className={cn(field, "!w-auto min-w-0 flex-1")} />
@@ -61,8 +62,8 @@ export function ApprovalsView({ items, stages, now, readOnly, onApprove, onRejec
     fn();
   };
   return (
-    <div className="space-y-3 max-lg:pb-14 sm:space-y-5">
-      <div className="console-bar flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl px-3 py-2 sm:px-4 sm:py-3">
+    <div className="space-y-3 max-lg:pb-14">
+      <div className="console-bar flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl px-3 py-2 sm:px-4">
         <p role="status" className="font-display text-base font-semibold uppercase sm:text-xl" data-testid="queue-count">{pending.length} waiting, {approved} approved, {decided.length - approved} rejected</p>
         {stamp ? <p key={stamp.n} className="flex items-center gap-3 text-sm"><span className={cn("stamp text-base", stamp.ok ? "!text-[#52dca2]" : "!text-[#ff958d]")}>{stamp.ok ? "Cleared" : "Held"}</span>{stamp.text}</p> : <p className="text-sm text-console-mute max-sm:hidden">Nothing is exported or sent until a person approves it.</p>}
       </div>

@@ -2,6 +2,7 @@
 import { IconAlert } from "@/components/kit/icons";
 import { useState } from "react";
 import { Badge, Button, field } from "@/components/kit/ui";
+import { DraftBox } from "@/components/kit/draft-box";
 import { CAT_LABEL, catColor } from "@/components/bay/cat";
 import { TraceView } from "@/components/trace-view";
 import { cn } from "@/lib/cn";
@@ -52,11 +53,24 @@ export function Detail(p: Props) {
         </div>
       </div>
 
-      <section aria-label="Clearance" className="space-y-3 rounded-xl border border-border bg-card p-4">
-      <div>
-        <label htmlFor="reply" className="font-display text-lg font-semibold uppercase">Draft reply (editable)</label>
-        <textarea id="reply" readOnly={p.readOnly} rows={7} value={sel.analysis.reply} onChange={(e) => p.onReply(e.target.value)} className={cn(field, "mt-1")} />
-        <div className="mt-2 flex flex-wrap items-center gap-2">
+      <section aria-label="Clearance" className="rounded-xl border border-border bg-card p-3 sm:p-4">
+        <label htmlFor="reply" className="font-display text-lg font-semibold uppercase leading-none">Draft reply (editable)</label>
+        <DraftBox id="reply" readOnly={p.readOnly} value={sel.analysis.reply} onChange={(e) => p.onReply(e.target.value)} className={cn(field, "mt-2 block")} />
+        {sel.approval === "pending" ? (
+          <div data-testid="decide-bar" className="decide mt-2 flex items-center gap-2 bg-card py-2">
+            <Button onClick={p.onApprove} disabled={p.readOnly || !sel.analysis.reply} className="!bg-accent !text-background max-sm:!px-3"><span>Approve<span className="max-sm:sr-only"> for send</span></span> ✓</Button>
+            <label htmlFor="why" className="sr-only">Reason for rejecting (optional)</label>
+            <input id="why" value={why} onChange={(e) => setWhy(e.target.value)} disabled={p.readOnly} placeholder="Reason (optional)" maxLength={200} className={cn(field, "!w-auto min-w-0 flex-1")} />
+            <Button variant="outline" className="max-sm:!px-3" disabled={p.readOnly} onClick={() => { p.onReject(why || undefined); setWhy(""); }}>Reject</Button>
+          </div>
+        ) : (
+          <div className="mt-2 flex flex-wrap items-center gap-3 py-2">
+            <span key={sel.approval} className={cn("stamp text-2xl", sel.approval === "rejected" && "!text-danger")}>{sel.approval === "approved" ? "Cleared" : "Held"}</span>
+            <p className="min-w-0 flex-1 basis-40 text-sm text-muted-foreground">{sel.approval === "approved" ? "A person approved this reply. It can now be exported or sent." : "Rejected. It is never exported or sent."}</p>
+            <Button variant="outline" disabled={p.readOnly} onClick={p.onReopen}>Reopen</Button>
+          </div>
+        )}
+        <div className="flex flex-wrap items-center gap-2 border-t border-dashed border-border pt-3">
           <label htmlFor="tone" className="sr-only">Reply tone</label>
           <select id="tone" disabled={p.readOnly} value={tone} onChange={(e) => setTone(e.target.value as Tone)} className="min-h-11 rounded-lg border border-border bg-background px-2 text-sm">
             {TONES.map((t) => <option key={t} value={t}>{TONE_LABEL[t]} tone</option>)}
@@ -65,21 +79,6 @@ export function Detail(p: Props) {
           <Button variant="outline" onClick={copy}>{copied ? "Copied ✓" : "Copy reply"}</Button>
           <span className="text-xs text-muted-foreground">{p.aiOn ? "Drafts written by your model; review before sending." : "Demo mode: drafts come from tone templates, not AI."}</span>
         </div>
-      </div>
-        {sel.approval === "pending" ? (
-          <div className="flex flex-wrap items-center gap-2 border-t border-dashed border-border pt-3">
-            <Button onClick={p.onApprove} disabled={p.readOnly || !sel.analysis.reply} className="!bg-accent !text-background">Approve for send ✓</Button>
-            <label htmlFor="why" className="sr-only">Reason for rejecting (optional)</label>
-            <input id="why" value={why} onChange={(e) => setWhy(e.target.value)} disabled={p.readOnly} placeholder="Reason (optional)" maxLength={200} className={cn(field, "!w-auto flex-1 basis-40")} />
-            <Button variant="outline" disabled={p.readOnly} onClick={() => { p.onReject(why || undefined); setWhy(""); }}>Reject</Button>
-          </div>
-        ) : (
-          <div className="flex flex-wrap items-center gap-3 border-t border-dashed border-border pt-3">
-            <span key={sel.approval} className={cn("stamp text-2xl", sel.approval === "rejected" && "!text-danger")}>{sel.approval === "approved" ? "Cleared" : "Held"}</span>
-            <p className="min-w-0 flex-1 basis-40 text-sm text-muted-foreground">{sel.approval === "approved" ? "A person approved this reply. It can now be exported or sent." : "Rejected. It is never exported or sent."}</p>
-            <Button variant="outline" disabled={p.readOnly} onClick={p.onReopen}>Reopen</Button>
-          </div>
-        )}
       </section>
 
       <div className="grid gap-4 rounded-xl border border-border bg-card p-4 md:grid-cols-2 [&>*]:min-w-0">

@@ -1,5 +1,6 @@
 # flowpilot-ai PROGRESS
 - 5 Dec: redesigned as "strip bay" (flight strips, response clock, Clearance, live landing demo); Save wrap and mismatched numbers fixed, covered by e2e. Components: components/bay/*, live-bay.tsx.
+- 7 Dec: QA re-score round 1: DraftBox grows with text (no inner scroll), Approve above the fold at 1280x663, Rules rebuilt (standing orders, route, reply clocks), Insights rebuilt (ledger + board), "just browsing" no longer High. Keys flowpilot:v3, fp:ws3.
 - 6 Dec: Design QA fixes: lib/extract.ts (demo-mode signature, urgency, topic drafts; rules written with the eval set in view), board obeys rules, decision stops reply clock, one HTML chart set, phone first screen. Storage keys bumped (flowpilot:v2, fp:ws2).
 Wave 2 (1 Dec 2026): rebuilt as a multi-page product, same URL https://flowpilot-ai-69w.pages.dev.
 Done: research/COMPETITORS.md; landing + /login (one-click demo, Maya Okafor owner / Tomasz viewer); checklist; shell (top console, tabs, bell, ⌘K, g-shortcuts, ? help); routes /workspace/{inbox,inbox/item?id=,approvals,automations,evals,analytics,activity,team,integrations,billing,settings,notifications}; /share#s= (gzip snapshot); streaming drafts; trust ladder; ws store (lib/ws.ts, key fp:ws) + run-history analytics (lib/wsa.ts).

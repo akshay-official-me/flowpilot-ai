@@ -14,7 +14,8 @@ export function templateReply(item: Item, tone: Tone): string {
   const hi = tone === "formal" ? (f.name ? `Dear ${f.name},` : "Hello,") : first ? `Hi ${first},` : "Hi there,";
   const bye = `${{ formal: "Kind regards,", friendly: "Best,", brief: "Thanks," }[tone]}\n${SIGN[a.category]}`;
   const topic = f.interest ? f.interest.toLowerCase() : null;
-  const when = f.deadline ? ` We've noted your timing (${f.deadline}).` : "";
+  const d = f.deadline;
+  const when = !d ? "" : /^asap$/i.test(d) ? " We understand this is urgent." : ` We'll plan around ${/^start /i.test(d) ? "your start date" : /^(?:today|tonight|tomorrow)$/i.test(d) ? d.toLowerCase() : d.replace(/^end of/i, "the end of")}.`;
   const apology = a.signals.sentiment === "negative" || a.signals.urgency === "high";
   const B: Record<string, Record<Tone, string>> = {
     sales_lead: {

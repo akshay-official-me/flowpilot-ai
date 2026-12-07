@@ -1,6 +1,6 @@
 // Demo mode: pre-recorded analyses for the sample messages, plus a transparent keyword heuristic for anything pasted.
 import type { Analysis, Lead } from "./flow";
-import { draftReply, readDeadline, readSignature, readTopic, readUrgency } from "./extract";
+import { draftReply, readDeadline, readSignature, readTopic, readUrgency, BROWSING } from "./extract";
 import { SAMPLE_ANALYSES } from "./samples";
 
 const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
@@ -27,7 +27,7 @@ export function heuristicAnalyze(lead: Lead): Analysis {
     category,
     summary: t.replace(/\s+/g, " ").slice(0, 120) + (t.length > 120 ? "…" : ""),
     fields: { name, company: sig.company, email, budget_usd: budget, deadline: readDeadline(t), interest: readTopic(t, category).label },
-    signals: { urgency: readUrgency(t, category), sentiment: negative ? "negative" : positive ? "positive" : "neutral", buying_intent: category === "sales_lead" && /(budget|quote|proposal|pricing|demo|start)/.test(l) && !/not looking to buy/.test(l) },
+    signals: { urgency: readUrgency(t, category), sentiment: negative ? "negative" : positive ? "positive" : "neutral", buying_intent: category === "sales_lead" && /(budget|quote|proposal|pricing|demo|start)/.test(l) && !/not looking to buy/.test(l) && !BROWSING.test(l) },
   };
   return { ...base, reply: draftReply(t, base) };
 }

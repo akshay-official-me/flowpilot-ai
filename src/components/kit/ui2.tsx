@@ -16,13 +16,14 @@ export function Empty({ title, body, action, art }: { title: string; body: strin
   );
 }
 export function PageHeader({ title, sub, actions, compact }: { title: string; sub?: string; actions?: ReactNode; compact?: boolean }) {
+  // compact: working screens, where the decision matters more than the masthead.
   return (
-    <div className={cn("mb-6", compact && "max-sm:mb-3")}>
+    <div className={cn("mb-6", compact && "!mb-3")}>
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0"><h1 className={cn("font-display text-4xl font-bold uppercase leading-none sm:text-5xl", compact && "max-sm:text-3xl")}>{title}</h1>{sub && <p className={cn("mt-2 max-w-2xl text-sm text-muted-foreground", compact && "max-sm:sr-only")}>{sub}</p>}</div>
+        <div className={cn("min-w-0", compact && "flex flex-wrap items-baseline gap-x-4")}><h1 className={cn("font-display text-4xl font-bold uppercase leading-none sm:text-5xl", compact && "!text-3xl")}>{title}</h1>{sub && <p className={cn("mt-2 max-w-2xl text-sm text-muted-foreground", compact && "!mt-0 max-sm:sr-only")}>{sub}</p>}</div>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </div>
-      <div aria-hidden className={cn("runway mt-4 !h-[3px] opacity-80", compact && "max-sm:mt-2")} />
+      <div aria-hidden className={cn("runway mt-4 !h-[3px] opacity-80", compact && "!mt-2")} />
     </div>
   );
 }

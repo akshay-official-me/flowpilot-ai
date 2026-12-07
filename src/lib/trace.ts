@@ -1,6 +1,7 @@
 // Agent run trace: classify > extract > score > draft. Confidence is derived from checkable evidence in the message,
 // NOT a probability reported by a model. Pure and deterministic, so it is testable and honest in demo mode.
 import { CATEGORIES, priorityLabel, type Analysis, type Category, type Item } from "./flow";
+import { BROWSING } from "./extract";
 
 export type StepId = "classify" | "extract" | "score" | "draft";
 export type TraceStep = { id: StepId; label: string; output: string; confidence: number; rationale: string[] };
@@ -51,8 +52,9 @@ export function scoreBreakdown(a: Analysis): string[] {
   if (a.category === "support_request" && a.signals.sentiment === "negative") parts.push("Negative support sentiment: +10");
   return parts;
 }
-function scoreStep(a: Analysis, score: number): TraceStep {
-  return { id: "score", label: "Score", output: `${priorityLabel(score)} (${score}/100)`, confidence: 1, rationale: [...scoreBreakdown(a), "Fixed rules, so the score is exactly reproducible (confidence 100% in the arithmetic; it is only as good as the signals above)."] };
+function scoreStep(a: Analysis, score: number, text: string): TraceStep {
+  const hedge = a.category === "sales_lead" && !a.signals.buying_intent && BROWSING.test(text) ? ["The sender says they are only browsing, so no buying-intent points."] : [];
+  return { id: "score", label: "Score", output: `${priorityLabel(score)} (${score}/100)`, confidence: 1, rationale: [...scoreBreakdown(a), ...hedge, "Fixed rules, so the score is exactly reproducible (confidence 100% in the arithmetic; it is only as good as the signals above)."] };
 }
 function draftStep(a: Analysis, mode: Item["mode"], approval: Item["approval"]): TraceStep {
   const r = a.reply, spam = a.category === "spam";
@@ -65,7 +67,7 @@ function draftStep(a: Analysis, mode: Item["mode"], approval: Item["approval"]):
   return { id: "draft", label: "Draft", output: spam ? "no reply" : `${r.length} characters, ${approval === "approved" ? "approved" : approval === "rejected" ? "rejected" : "awaiting approval"}`, confidence: clamp(0.3 + 0.7 * (ok / checks.length)), rationale: [`Source: ${how}.`, ...checks.map(([k, v]) => `${v ? "✓" : "✗"} Draft ${k}.`)] };
 }
 export function buildTrace(item: Item): TraceStep[] {
-  return [classifyStep(item.lead.text, item.analysis), extractStep(item.lead.text, item.analysis), scoreStep(item.analysis, item.score), draftStep(item.analysis, item.mode, item.approval)];
+  return [classifyStep(item.lead.text, item.analysis), extractStep(item.lead.text, item.analysis), scoreStep(item.analysis, item.score, item.lead.text), draftStep(item.analysis, item.mode, item.approval)];
 }
 export const TRACE_NOTE = "Confidence = share of checkable evidence found in the message (cue words, extracted values present in the text, draft quality checks). It is not a probability from the model.";
 export const lowestStep = (t: TraceStep[]) => t.reduce((m, s) => (s.confidence < m.confidence ? s : m), t[0]);

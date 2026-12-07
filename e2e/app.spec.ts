@@ -7,7 +7,7 @@ const PAGES = ["", "inbox", "approvals", "automations", "evals", "analytics", "a
 async function signedIn(page: Page, data: "samples" | "empty" = "samples") {
   await page.goto("/");
   // An already-stored board (here an empty one) is kept by the demo sign-in.
-  if (data === "empty") await page.evaluate(() => localStorage.setItem("flowpilot:v2", JSON.stringify({ v: 1, items: [] })));
+  if (data === "empty") await page.evaluate(() => localStorage.setItem("flowpilot:v3", JSON.stringify({ v: 1, items: [] })));
   await page.getByRole("link", { name: "Open the demo workspace" }).first().click();
   await page.getByRole("button", { name: /Continue as Maya/ }).click();
   await expect(page).toHaveURL(/\/workspace\/$/);
@@ -231,6 +231,7 @@ test("viewer: tone select disabled in item detail; trace rows wrap at 360px", as
   await page.goto("/login/");
   await page.getByRole("button", { name: /Continue as Tom/ }).click();
   await expect(page).toHaveURL(/\/workspace\/$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Strip bay" })).toBeVisible({ timeout: 20000 });
   await page.keyboard.press("Control+k");
   await page.keyboard.type("item");
   await page.keyboard.press("Enter");
@@ -270,3 +271,18 @@ test("approving the overdue strip stops its clock everywhere", async ({ page }) 
   await expect(page.getByText(`${waiting - 1} open replies`)).toBeVisible();
   await expect(page.locator(".strip", { has: page.locator(".chip-clear") }).locator(".chip-late")).toHaveCount(0);
 });
+
+for (const [width, height] of [[1280, 663], [360, 700]] as const) {
+  test(`${width}px: the whole draft shows and Approve is on the first screen`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await signedIn(page);
+    await page.goto("/workspace/approvals/");
+    const draft = page.getByTestId("queue-card").locator("textarea");
+    await expect(draft).toBeVisible();
+    await expect.poll(() => draft.evaluate((el) => el.scrollHeight - el.clientHeight)).toBeLessThanOrEqual(1);
+    const approve = (await page.getByRole("button", { name: /^Approve/ }).first().boundingBox())!;
+    expect(approve.y + approve.height).toBeLessThanOrEqual(height);
+    const box = (await draft.boundingBox())!, bar = (await page.getByTestId("decide-bar").boundingBox())!;
+    if (width >= 1280) expect(box.y + box.height).toBeLessThanOrEqual(bar.y + 1);
+  });
+}

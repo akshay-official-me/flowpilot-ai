@@ -3,7 +3,7 @@ import { DATASETS } from "../src/lib/datasets";
 import { demoAnalyze, heuristicAnalyze } from "../src/lib/demo";
 import { LABELLED } from "../src/lib/evals";
 import { greetingName, readSignature } from "../src/lib/extract";
-import { DEFAULT_STAGES } from "../src/lib/flow";
+import { DEFAULT_STAGES, priorityLabel, scorePriority } from "../src/lib/flow";
 import { approveItem, dueLabel, isOverdue, onClock, pendingItems, sendBack } from "../src/lib/pipeline";
 import { demoBoard } from "../src/lib/seed";
 import { buildTrace } from "../src/lib/trace";
@@ -81,5 +81,18 @@ describe("the seeded board obeys its own rules", () => {
   });
   it("recorded samples sign off with a team", () => {
     for (const l of ["s1", "s2", "s3", "s5", "s6"]) expect(demoAnalyze({ id: l, source: "lead", text: "" }).analysis.reply).toMatch(/team$/);
+  });
+});
+
+describe("Design QA round of 7 Dec", () => {
+  const read = (id: string) => demoAnalyze(all.find((l) => l.id === id)!).analysis;
+  it("words the sender's date as a sentence, not a field readout", () => {
+    expect(read("d-sup-4").reply).toContain("I know you need this by Friday, and I'll update you before then.");
+    for (const l of all) expect(demoAnalyze(l).analysis.reply).not.toMatch(/noted your timing/i);
+  });
+  it("does not rank a sender who is only browsing as High", () => {
+    const a = read("d-sal-5");
+    expect(a.signals.buying_intent).toBe(false);
+    expect(priorityLabel(scorePriority(a))).toBe("Medium");
   });
 });

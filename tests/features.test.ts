@@ -181,7 +181,7 @@ describe("reply drafts", () => {
     expect(fr).toMatch(/^Hi Tom,/);
     expect(br.length).toBeLessThan(fr.length);
     expect(f).toContain("apologise");
-    expect(f).toContain("Tomorrow");
+    expect(f).toContain("plan around tomorrow.");
     expect(templateReply(sample("s4"), "formal")).toContain("No reply needed");
   });
 });

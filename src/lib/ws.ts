@@ -21,7 +21,7 @@ export type WS = { v: 2; session: { name: string; email: string; role: Role } | 
 
 export { PLANS } from "./plans";
 
-const KEY = "fp:ws2";
+const KEY = "fp:ws3";
 const DAY = 86_400_000;
 const empty = (): WS => ({
   v: 2, session: null, checklistDismissed: false,

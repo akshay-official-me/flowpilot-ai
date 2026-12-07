@@ -44,7 +44,8 @@ export function readDeadline(text: string): string | null {
   return /\basap\b/i.test(text) ? "ASAP" : null;
 }
 
-const NO_RUSH = /\bno (?:rush|hurry|(?:fixed )?deadline)\b|\bwhenever\b|\bnot (?:looking to buy|urgent)\b|\bnext year\b/;
+export const BROWSING = /\bjust (?:browsing|window[- ]shopping|looking(?! for| to))\b/i;
+const NO_RUSH = /\bjust (?:browsing|window[- ]shopping|looking(?! for| to))\b|\bno (?:rush|hurry|(?:fixed )?deadline)\b|\bwhenever\b|\bnot (?:looking to buy|urgent)\b|\bnext year\b/;
 const URGENT = /\burgent|\basap\b|\bimmediately\b|\boutage\b|\b(?:is|been|are) down\b|\bblocked\b|\bunacceptable\b|\b(?:third|3rd|fourth) time\b|(?:can't|cannot|can not) (?:log|sign) ?in|nobody .{0,30}(?:log|sign) ?in|(?:deadline is|need(?:s|ed)? (?:it|this|an answer)? ?by|due) (?:today|tonight|tomorrow)/;
 const SOON = new RegExp(`\\b(?:by|before) (?:${WHEN}|the end)|\\bdeadline\\b|\\b(?:this|next) (?:week|month)\\b|\\bend of (?:the )?(?:day|week|month|quarter)\\b|\\bcharged twice\\b|double[- ]charged|\\bnot working\\b|\\bbroken\\b|\\berror\\b|\\btoday\\b`, "i");
 export function readUrgency(text: string, category: Category): Analysis["signals"]["urgency"] {
@@ -60,7 +61,7 @@ const SUPPORT_TOPICS: Topic[] = [
   T(/charged twice|double[- ]charged|duplicate (?:payment|charge)/, "Duplicate charge", "I'm checking the duplicate charge on your invoice and will confirm the refund once I've matched both payments."),
   T(/password reset|(?:can't|cannot) (?:log|sign) ?in|nobody .{0,30}(?:log|sign) ?in|login page/, "Sign-in problem", "I'm looking into the sign-in problem now. Could you send the affected email address and the time of your last attempt, so I can trace it?"),
   T(/\boutage\b|(?:dashboard|site|service|system) (?:is |has been )?down/, "Outage", "I'm treating the outage as the top priority and will send you a status update as soon as we know the cause."),
-  T(/export[^.]{0,60}(?:error|broken|not working|fail)|(?:error|broken)[^.]{0,40}export/, "Export error", "I'm looking into the export error. Could you send a screenshot of the message and the date range you were exporting? If you need the data sooner, I'll look for another way to get it to you."),
+  T(/export[^.]{0,60}(?:error|broken|not working|fail)|(?:error|broken)[^.]{0,40}export/, "Export error", "I'm looking into the export error. Could you send a screenshot of the message and the date range you were exporting? If it can't be fixed quickly, I'll look for another way to get you the data."),
   T(/\brefund\b/, "Refund request", "I'm reviewing your refund request and will confirm what happens next once I've checked the payment."),
   T(/cancel (?:my|our|the) subscription/, "Cancellation", "I've noted that you'd like to cancel at the end of the month, and I'll confirm the exact end date and final invoice."),
   T(/(?:send|copy of)[^.]{0,40}invoice|download[^.]{0,30}invoice|invoice as a pdf/, "Invoice copy", "I'll help you get that invoice. Please confirm the billing month and the address it should go to."),
@@ -91,6 +92,18 @@ export function readTopic(text: string, category: Category): { label: string | n
 
 export const SIGN: Record<Category, string> = { sales_lead: "The sales team", support_request: "The support team", partnership: "The partnerships team", spam: "The team", other: "The team" };
 
+/** One human sentence about the sender's date, worded for what they wrote about. */
+export function timingLine(category: Category, d: string): string {
+  if (/^asap$/i.test(d)) return "I understand this is urgent.";
+  const when = d.replace(/^end of/i, "the end of");
+  if (category === "support_request") {
+    if (/^(?:today|tonight)$/i.test(when)) return `I know you need this ${when.toLowerCase()}, so I'm picking it up now.`;
+    return `I know you need this by ${when}, and I'll update you before then.`;
+  }
+  if (category === "sales_lead") return `With ${when} in mind, it would be good to talk soon.`;
+  return `I'll keep ${when} in mind.`;
+}
+
 /** The demo-mode draft: greets the person, answers their actual topic, acknowledges their timing, signs off. */
 export function draftReply(text: string, a: Omit<Analysis, "reply">): string {
   if (a.category === "spam") return "(No reply needed — flagged as likely spam.)";
@@ -100,6 +113,6 @@ export function draftReply(text: string, a: Omit<Analysis, "reply">): string {
   const topic = readTopic(text, a.category);
   const body = topic.line ?? (a.category === "other" ? "I've read your message and will make sure it reaches the right person." : "I've read through your message. Could you tell me a little more about what you need, so I can point you the right way?");
   const d = a.fields.deadline;
-  const timing = d && topic.label !== "Cancellation" ? (d === "ASAP" ? "I understand this is urgent." : `I've noted your timing: ${d}.`) : null;
-  return `Hi${who ? ` ${who}` : " there"},\n\n${[opener, body, timing].filter(Boolean).join(" ")}\n\nBest regards,\n${SIGN[a.category]}`;
+  const timing = d && topic.label !== "Cancellation" ? timingLine(a.category, d) : null;
+  return `Hi${who ? ` ${who}` : " there"},\n\n${opener} ${body}${timing ? `\n\n${timing}` : ""}\n\nBest regards,\n${SIGN[a.category]}`;
 }
